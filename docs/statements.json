@@ -1,0 +1,116 @@
+[
+  {
+    "name": "The process, recurrence and transience",
+    "paper": {
+      "file": "paper/main.tex",
+      "first_line": 81,
+      "last_line": 87,
+      "text": "Let $(X_t)_{t\\in \\mathbb Z_+}$ be a discrete-time $\\R_+$-valued process adapted to a filtration\n$(\\F_t)_{t\\in \\mathbb Z_+}$, with deterministic initial state $X_0\\in\\R_+$. For each $t\\in \\N$, let\n$\\Delta_{t}:=X_{t}-X_{t-1}$ be the increment at time $t$. Denote $$\\mu_t:=\\E(\\Delta_{t+1}\\mid\\F_t)\\quad\\text{for $t\\in \\mathbb Z_+$},$$ which stands for the conditional drift. Fix $a>0$. We say that the process $(X_t)_{t\\in \\mathbb Z_+}$ is:\n\\begin{itemize}\n    \\item \\textit{recurrent} if $\\P(X_t<a\\, \\text{infinitely often})=1$,\n    \\item \\textit{transient} if $\\P(X_t\\to\\infty)=1$.\n\\end{itemize}"
+    },
+    "lean": null
+  },
+  {
+    "name": "Hypotheses (H1) and (H2)",
+    "paper": {
+      "file": "paper/main.tex",
+      "first_line": 117,
+      "last_line": 128,
+      "text": "\\item[(H1)] \nFor every $\\varepsilon>0$, there exists a deterministic $L<\\infty$ such that, for every $t\\geq0$, \n$$\\E\\left( \\Delta_{t+1}^2\\1_{\\{|\\Delta_{t+1}|>L\\}} \\mid\\F_t \\right) \\leq\\varepsilon\\quad\\text{a.s.}\n$$\n\n\\item[(H2)] There exists\n$B>0$ such that\n\\[\n\\E(\\Delta_{t+1}^2\\mid\\F_t)\\ge B\n\\quad\\text{a.s. on }\\{X_t\\ge a\\},\\quad t\\ge0.\n\\]\n\\end{itemize}"
+    },
+    "lean": null
+  },
+  {
+    "name": "Theorem 1.1",
+    "paper": {
+      "file": "paper/main.tex",
+      "first_line": 131,
+      "last_line": 145,
+      "text": "\\begin{theorem}\\label{thm:main}\nLet $\\alpha\\in(-1,1)$, $\\beta\\in \\big[\\frac{1+\\alpha}{2},\\infty\\big)$ and $\\rho>0$. Suppose that $(X_t)$ satisfies \\textup{(H1)} and \\textup{(H2)}\nand that there exists a deterministic integer $t_0\\ge1$ such that, for every\n$t\\ge t_0$,\n\\begin{equation}\\label{eq:drift-upper}\n\\E(\\Delta_{t+1}\\mid\\F_t)\n\\le\n\\rho\\frac{X_t^\\alpha}{t^\\beta}\n\\quad\\text{a.s. on }\\{X_t\\ge a\\}.\n\\end{equation}\nThen\n\\[\n\\P(X_t<a\\ \\text{infinitely often})=1.\n\\]\n\\end{theorem}"
+    },
+    "lean": {
+      "file": "StatementCheck/Theorems.lean",
+      "theorem": "theorem_1_1",
+      "text": "theorem theorem_1_1\n    -- the probability space, the filtration and the process with values in `[0, ∞)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (ℙ : Measure Ω) [IsProbabilityMeasure ℙ]\n    (ℱ : Filtration ℕ 𝒜) (X : ℕ → Ω → ℝ)\n    (adapted : ∀ t, Measurable[ℱ t] (X t)) (nonneg : ∀ t ω, 0 ≤ X t ω)\n    (initial : ∃ x₀ : ℝ, ∀ ω, X 0 ω = x₀)\n    (a : ℝ) (a_pos : 0 < a)\n    -- the parameters\n    (α β ρ : ℝ) (hα : -1 < α ∧ α < 1) (hβ : (1 + α) / 2 ≤ β) (hρ : 0 < ρ)\n    -- (H1)\n    (H1 : ∀ ε : ℝ, 0 < ε → ∃ L : ℝ, ∀ t : ℕ, ∀ᵐ ω ∂ℙ,\n      (ℙ⁻[{ω | L < |X (t + 1) ω - X t ω|}.indicator\n        (fun ω ↦ ENNReal.ofReal ((X (t + 1) ω - X t ω) ^ 2)) | ℱ t]) ω ≤ ENNReal.ofReal ε)\n    -- (H2)\n    (H2 : ∃ B : ℝ, 0 < B ∧ ∀ t : ℕ, ∀ᵐ ω ∂ℙ, a ≤ X t ω →\n      ENNReal.ofReal B ≤ (ℙ⁻[fun ω ↦ ENNReal.ofReal ((X (t + 1) ω - X t ω) ^ 2) | ℱ t]) ω)\n    -- (1)\n    (drift : ∃ t₀ : ℕ, 1 ≤ t₀ ∧ ∀ t : ℕ, t₀ ≤ t → ∀ᵐ ω ∂ℙ, a ≤ X t ω →\n      (ℙ[fun ω ↦ X (t + 1) ω - X t ω | ℱ t]) ω ≤ ρ * (X t ω ^ α / (t : ℝ) ^ β)) :\n    -- `ℙ(X_t < a infinitely often) = 1`\n    ℙ {ω | {t : ℕ | X t ω < a}.Infinite} = 1 := by"
+    }
+  },
+  {
+    "name": "The entrance and exit times, and hypothesis (H3)",
+    "paper": {
+      "file": "paper/main.tex",
+      "first_line": 150,
+      "last_line": 159,
+      "text": "Let $\\sigma_0:=\\zeta_0:=0$, and  for $j\\geq0$, let \n$$\\sigma_{j+1} := \\inf\\{t>\\zeta_j:X_t\\leq a\\}, \\quad \\zeta_{j+1} := \\inf\\{t\\geq\\sigma_{j+1}:X_t>a\\}$$\nbe the successive entrance and exit times of $[0,a]$. \nOn $\\{\\sigma_j<\\infty\\}$, let \n$$R_j:=\\zeta_j-\\sigma_j$$\nbe the $j$-th sojourn duration of the process in $[0,a]$. To establish transience, in addition to \\textup{(H1)} and \\textup{(H2)}, we impose the following condition. \n\\begin{itemize} \\item[\\textnormal{(H3)}]\nThere exists a deterministic constant $C<\\infty$ such that for every $j\\geq1$,\n$$\\E\\left( R_j \\mid\\F_{\\sigma_j} \\right)\\leq C \\quad\\text{a.s. on $\\{\\sigma_j<\\infty\\}$.}$$\n\\end{itemize}"
+    },
+    "lean": null
+  },
+  {
+    "name": "Theorem 1.2",
+    "paper": {
+      "file": "paper/main.tex",
+      "first_line": 161,
+      "last_line": 166,
+      "text": "\\begin{theorem}\\label{thm:transience}\nLet $\\alpha\\in(-1,1)$, $\\beta\\in \\left[0, \\frac{\\alpha+1}{2}\\right)$. \nSuppose that $(X_t)$ satisfies \\textup{(H1), (H2), (H3)} and that there exist $\\rho>0$ and a deterministic integer $t_0\\geq1$ such that, for every $t\\geq t_0$, \\begin{equation}\\label{ineq:drift2} \\E(\\Delta_{t+1}\\mid\\F_t) \\geq \\rho\\frac{X_t^\\alpha}{t^\\beta} \\quad \\text{a.s. on $\\{X_t\\geq a\\}$.}\n\\end{equation} \nThen $$ \\P(X_t\\to\\infty)=1.$$\n\\end{theorem}"
+    },
+    "lean": {
+      "file": "StatementCheck/Theorems.lean",
+      "theorem": "theorem_1_2",
+      "text": "theorem theorem_1_2\n    -- the probability space, the filtration and the process with values in `[0, ∞)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (ℙ : Measure Ω) [IsProbabilityMeasure ℙ]\n    (ℱ : Filtration ℕ 𝒜) (X : ℕ → Ω → ℝ)\n    (adapted : ∀ t, Measurable[ℱ t] (X t)) (nonneg : ∀ t ω, 0 ≤ X t ω)\n    (initial : ∃ x₀ : ℝ, ∀ ω, X 0 ω = x₀)\n    (a : ℝ) (a_pos : 0 < a)\n    -- the parameters\n    (α β : ℝ) (hα : -1 < α ∧ α < 1) (hβ : 0 ≤ β ∧ β < (α + 1) / 2)\n    -- (H1)\n    (H1 : ∀ ε : ℝ, 0 < ε → ∃ L : ℝ, ∀ t : ℕ, ∀ᵐ ω ∂ℙ,\n      (ℙ⁻[{ω | L < |X (t + 1) ω - X t ω|}.indicator\n        (fun ω ↦ ENNReal.ofReal ((X (t + 1) ω - X t ω) ^ 2)) | ℱ t]) ω ≤ ENNReal.ofReal ε)\n    -- (H2)\n    (H2 : ∃ B : ℝ, 0 < B ∧ ∀ t : ℕ, ∀ᵐ ω ∂ℙ, a ≤ X t ω →\n      ENNReal.ofReal B ≤ (ℙ⁻[fun ω ↦ ENNReal.ofReal ((X (t + 1) ω - X t ω) ^ 2) | ℱ t]) ω)\n    -- the successive entrance and exit times of `[0, a]`\n    (σ ζ : ℕ → Ω → ℕ∞) (σ_zero : ∀ ω, σ 0 ω = 0) (ζ_zero : ∀ ω, ζ 0 ω = 0)\n    (σ_succ : ∀ j ω, σ (j + 1) ω = ⨅ (t : ℕ) (_ : ζ j ω < t ∧ X t ω ≤ a), (t : ℕ∞))\n    (ζ_succ : ∀ j ω, ζ (j + 1) ω = ⨅ (t : ℕ) (_ : σ (j + 1) ω ≤ t ∧ a < X t ω), (t : ℕ∞))\n    -- the σ-algebras `ℱ_{σ_j}`\n    (ℱσ : ℕ → MeasurableSpace Ω)\n    (ℱσ_def : ∀ j A, MeasurableSet[ℱσ j] A ↔\n      MeasurableSet[𝒜] A ∧ ∀ n : ℕ, MeasurableSet[ℱ n] (A ∩ {ω | σ j ω ≤ n}))\n    -- (H3)\n    (H3 : ∃ C : ℝ≥0, ∀ j : ℕ, 1 ≤ j → ∀ᵐ ω ∂ℙ, σ j ω < ⊤ →\n      (ℙ⁻[fun ω ↦ ((ζ j ω - σ j ω : ℕ∞) : ℝ≥0∞) | ℱσ j]) ω ≤ C)\n    -- (2)\n    (drift : ∃ ρ : ℝ, 0 < ρ ∧ ∃ t₀ : ℕ, 1 ≤ t₀ ∧ ∀ t : ℕ, t₀ ≤ t → ∀ᵐ ω ∂ℙ, a ≤ X t ω →\n      ρ * (X t ω ^ α / (t : ℝ) ^ β) ≤ (ℙ[fun ω ↦ X (t + 1) ω - X t ω | ℱ t]) ω) :\n    -- `ℙ(X_t → ∞) = 1`\n    ℙ {ω | Tendsto (fun t ↦ X t ω) atTop atTop} = 1 := by"
+    }
+  },
+  {
+    "name": "Lemma 2.1",
+    "paper": {
+      "file": "paper/main.tex",
+      "first_line": 210,
+      "last_line": 214,
+      "text": "\\begin{lemma}\\label{lem:Y-drift}\nAssume $\\alpha<1$, $\\beta\\ge \\frac{1+\\alpha}{2}$, $\\rho>0$ and $a>0$. Suppose that \\textup{(H1)} holds and the condition \\eqref{eq:drift-upper} is satisfied a.s. on $\\{X_t\\ge a\\}$ for every $t\\ge t_0$ with some $t_0\\ge 1$. \nThen there exists deterministic constant $r\\ge 1$ such that for every almost surely finite stopping time $s\\ge t_0$, we have a.s.\n$$\\sigma_s:=\\inf\\{t\\ge s : Y_t\\le r \\}<\\infty.$$\n\\end{lemma}"
+    },
+    "lean": {
+      "file": "StatementCheck/Lemmas.lean",
+      "theorem": "lemma_2_1",
+      "text": "theorem lemma_2_1\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (ℙ : Measure Ω) [IsProbabilityMeasure ℙ]\n    (ℱ : Filtration ℕ 𝒜) (X : ℕ → Ω → ℝ)\n    (adapted : ∀ t, Measurable[ℱ t] (X t)) (nonneg : ∀ t ω, 0 ≤ X t ω)\n    (initial : ∃ x₀ : ℝ, ∀ ω, X 0 ω = x₀)\n    (a : ℝ) (a_pos : 0 < a) (α β ρ : ℝ) (hα : α < 1) (hβ : (1 + α) / 2 ≤ β) (hρ : 0 < ρ)\n    -- (H1)\n    (H1 : ∀ ε : ℝ, 0 < ε → ∃ L : ℝ, ∀ t : ℕ, ∀ᵐ ω ∂ℙ,\n      (ℙ⁻[{ω | L < |X (t + 1) ω - X t ω|}.indicator\n        (fun ω ↦ ENNReal.ofReal ((X (t + 1) ω - X t ω) ^ 2)) | ℱ t]) ω ≤ ENNReal.ofReal ε)\n    -- (1)\n    (t₀ : ℕ) (ht₀ : 1 ≤ t₀) (drift : ∀ t : ℕ, t₀ ≤ t → ∀ᵐ ω ∂ℙ, a ≤ X t ω →\n      (ℙ[fun ω ↦ X (t + 1) ω - X t ω | ℱ t]) ω ≤ ρ * (X t ω ^ α / (t : ℝ) ^ β)) :\n    ∃ r : ℝ, 1 ≤ r ∧ ∀ s : Ω → ℕ∞, IsStoppingTime ℱ s → (∀ᵐ ω ∂ℙ, s ω < ⊤) →\n      (∀ᵐ ω ∂ℙ, (t₀ : ℕ∞) ≤ s ω) →\n        ∀ᵐ ω ∂ℙ, (⨅ (t : ℕ) (_ : s ω ≤ t ∧ X t ω ^ 2 / t ≤ r), (t : ℕ∞)) < ⊤ := by"
+    }
+  },
+  {
+    "name": "Lemma 2.2",
+    "paper": {
+      "file": "paper/main.tex",
+      "first_line": 311,
+      "last_line": 325,
+      "text": "\\begin{lemma}\\label{lem:interval-exit}\nFix $\\theta\\in(-1,0]$, $c>0$, and $\\gamma\\in(0,1)$. Suppose that \\textup{(H1)} and \\textup{(H2)} hold. There exist deterministic constants $N_0<\\infty$ and $\\nu>0$ such that if $s$ is an almost surely finite stopping time and $N$ is an almost surely finite $\\mathcal{F}_s$-measurable random variable satisfying the following conditions:\n\\begin{itemize}\n    \\item  $N\\ge N_0$ and $X_s\\in[a,\\gamma N]$ a.s.,\n    \\item  for every deterministic $t\\geq0$,\n    \\begin{equation}\\label{eq:interval-drift}\n\\E(\\Delta_{t+1}\\mid\\F_t)\n\\le\ncX_t^\\theta N^{-(1+\\theta)}\\quad\\text{a.s. on $\\{s\\le t< \\tau\\}$,}\n\\end{equation}\nwith $\\tau:=\\inf\\{u>s:X_u<a\\ \\text{or}\\ X_u>N\\}$,\n\\end{itemize} \nthen a.s. \n$$\\tau<\\infty\\quad \\text{and} \\quad\\mathbb P(X_{\\tau} <a\\mid \\mathcal{F}_s)\\ge \\nu.$$\n\\end{lemma}"
+    },
+    "lean": {
+      "file": "StatementCheck/Lemmas.lean",
+      "theorem": "lemma_2_2",
+      "text": "theorem lemma_2_2\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (ℙ : Measure Ω) [IsProbabilityMeasure ℙ]\n    (ℱ : Filtration ℕ 𝒜) (X : ℕ → Ω → ℝ)\n    (adapted : ∀ t, Measurable[ℱ t] (X t)) (nonneg : ∀ t ω, 0 ≤ X t ω)\n    (a : ℝ) (a_pos : 0 < a)\n    (θ c γ : ℝ) (hθ : -1 < θ ∧ θ ≤ 0) (hc : 0 < c) (hγ : 0 < γ ∧ γ < 1)\n    -- (H1)\n    (H1 : ∀ ε : ℝ, 0 < ε → ∃ L : ℝ, ∀ t : ℕ, ∀ᵐ ω ∂ℙ,\n      (ℙ⁻[{ω | L < |X (t + 1) ω - X t ω|}.indicator\n        (fun ω ↦ ENNReal.ofReal ((X (t + 1) ω - X t ω) ^ 2)) | ℱ t]) ω ≤ ENNReal.ofReal ε)\n    -- (H2)\n    (H2 : ∃ B : ℝ, 0 < B ∧ ∀ t : ℕ, ∀ᵐ ω ∂ℙ, a ≤ X t ω →\n      ENNReal.ofReal B ≤ (ℙ⁻[fun ω ↦ ENNReal.ofReal ((X (t + 1) ω - X t ω) ^ 2) | ℱ t]) ω) :\n    ∃ N₀ ν : ℝ, 0 < ν ∧ ∀ (s : Ω → ℕ∞) (hs : IsStoppingTime ℱ s) (N : Ω → ℝ) (τ : Ω → ℕ∞),\n      (∀ᵐ ω ∂ℙ, s ω < ⊤) → Measurable[hs.measurableSpace] N →\n      -- `N ≥ N₀` and `X_s ∈ [a, γ N]`\n      (∀ᵐ ω ∂ℙ, N₀ ≤ N ω ∧ ∀ n : ℕ, s ω = n → a ≤ X n ω ∧ X n ω ≤ γ * N ω) →\n      -- `τ = inf {u > s : X_u < a or X_u > N}`\n      (∀ ω, τ ω = ⨅ (u : ℕ) (_ : s ω < u ∧ (X u ω < a ∨ N ω < X u ω)), (u : ℕ∞)) →\n      -- (7)\n      (∀ t : ℕ, ∀ᵐ ω ∂ℙ, s ω ≤ t → (t : ℕ∞) < τ ω →\n        (ℙ[fun ω ↦ X (t + 1) ω - X t ω | ℱ t]) ω ≤ c * X t ω ^ θ * N ω ^ (-(1 + θ))) →\n      (∀ᵐ ω ∂ℙ, τ ω < ⊤) ∧\n      ∀ᵐ ω ∂ℙ, ν ≤ (ℙ[{ω | ∃ n : ℕ, τ ω = n ∧ X n ω < a}.indicator (fun _ ↦ (1 : ℝ)) |\n        hs.measurableSpace]) ω := by"
+    }
+  },
+  {
+    "name": "Lemma 3.1",
+    "paper": {
+      "file": "paper/main.tex",
+      "first_line": 521,
+      "last_line": 530,
+      "text": "\\begin{lemma}\\label{lem:one-trial} Assume that \\textup{(H1)}, \\textup{(H2)}, and\n\\eqref{ineq:drift2} hold. \n There exist deterministic constants $N_0<\\infty$, $c>0$ and $C<\\infty$ such that the following holds. Let $s\\geq t_0$ be an almost surely finite stopping time satisfying $X_s>a$, and let $N$ be an almost surely finite $\\F_s$-measurable random variable satisfying $N\\geq N_0$. Then there exist an almost surely finite stopping time $\\tau\\geq s$ and an event $G\\in\\F_\\tau$ such that \n \\begin{align}\n &X_t>a\\quad\\text{for every }s\\leq t<\\tau, \\label{eq:terminal}\\\\\n& G\\subseteq\\{X_\\tau>N\\}, G^c\\subseteq\\{X_\\tau\\leq a\\}, \\label{eq:inclusion} \\\\\n \\label{eq:trial-success} &\\P(G\\mid\\F_s)\\geq\\frac{c}{N}, \\\\\n  \\label{eq:trial-duration} &\\E(\\tau-s\\mid\\F_s) \\leq C\\left(1+N^2\\P(G\\mid\\F_s)\\right)\n  \\end{align} almost surely.    \n\\end{lemma}"
+    },
+    "lean": {
+      "file": "StatementCheck/Lemmas.lean",
+      "theorem": "lemma_3_1",
+      "text": "theorem lemma_3_1\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (ℙ : Measure Ω) [IsProbabilityMeasure ℙ]\n    (ℱ : Filtration ℕ 𝒜) (X : ℕ → Ω → ℝ)\n    (adapted : ∀ t, Measurable[ℱ t] (X t)) (nonneg : ∀ t ω, 0 ≤ X t ω)\n    (a : ℝ) (a_pos : 0 < a) (α β ρ : ℝ) (hρ : 0 < ρ)\n    -- (H1)\n    (H1 : ∀ ε : ℝ, 0 < ε → ∃ L : ℝ, ∀ t : ℕ, ∀ᵐ ω ∂ℙ,\n      (ℙ⁻[{ω | L < |X (t + 1) ω - X t ω|}.indicator\n        (fun ω ↦ ENNReal.ofReal ((X (t + 1) ω - X t ω) ^ 2)) | ℱ t]) ω ≤ ENNReal.ofReal ε)\n    -- (H2)\n    (H2 : ∃ B : ℝ, 0 < B ∧ ∀ t : ℕ, ∀ᵐ ω ∂ℙ, a ≤ X t ω →\n      ENNReal.ofReal B ≤ (ℙ⁻[fun ω ↦ ENNReal.ofReal ((X (t + 1) ω - X t ω) ^ 2) | ℱ t]) ω)\n    -- (2)\n    (t₀ : ℕ) (drift : ∀ t : ℕ, t₀ ≤ t → ∀ᵐ ω ∂ℙ, a ≤ X t ω →\n      ρ * (X t ω ^ α / (t : ℝ) ^ β) ≤ (ℙ[fun ω ↦ X (t + 1) ω - X t ω | ℱ t]) ω) :\n    ∃ N₀ c C : ℝ, 0 < c ∧ ∀ (s : Ω → ℕ∞) (hs : IsStoppingTime ℱ s) (N : Ω → ℝ),\n      (∀ᵐ ω ∂ℙ, s ω < ⊤) → (∀ᵐ ω ∂ℙ, (t₀ : ℕ∞) ≤ s ω) →\n      (∀ᵐ ω ∂ℙ, ∀ n : ℕ, s ω = n → a < X n ω) →\n      Measurable[hs.measurableSpace] N → (∀ᵐ ω ∂ℙ, N₀ ≤ N ω) →\n      ∃ (τ : Ω → ℕ∞) (hτ : IsStoppingTime ℱ τ) (G : Set Ω),\n        (∀ᵐ ω ∂ℙ, τ ω < ⊤) ∧ (∀ ω, s ω ≤ τ ω) ∧ MeasurableSet[hτ.measurableSpace] G ∧\n        -- (23)\n        (∀ᵐ ω ∂ℙ, ∀ t : ℕ, s ω ≤ t → (t : ℕ∞) < τ ω → a < X t ω) ∧\n        -- (24)\n        (∀ᵐ ω ∂ℙ, ∀ n : ℕ, τ ω = n → (ω ∈ G → N ω < X n ω) ∧ (ω ∉ G → X n ω ≤ a)) ∧\n        -- (25)\n        (∀ᵐ ω ∂ℙ, c / N ω ≤ (ℙ[G.indicator (fun _ ↦ (1 : ℝ)) | hs.measurableSpace]) ω) ∧\n        -- (26)\n        ∀ᵐ ω ∂ℙ, (ℙ⁻[fun ω ↦ ((τ ω - s ω : ℕ∞) : ℝ≥0∞) | hs.measurableSpace]) ω ≤\n          ENNReal.ofReal (C * (1 + N ω ^ 2 *\n            (ℙ[G.indicator (fun _ ↦ (1 : ℝ)) | hs.measurableSpace]) ω)) := by"
+    }
+  },
+  {
+    "name": "Lemma 3.2",
+    "paper": {
+      "file": "paper/main.tex",
+      "first_line": 618,
+      "last_line": 621,
+      "text": "\\begin{lemma}\\label{lem:escape-scale} \nLet $\\alpha\\in(-1,1)$, $0\\leq\\beta<\\frac{\\alpha+1}{2}$. Assume that (H1) and \\eqref{ineq:drift2} hold. Then there exists a deterministic constant $R<\\infty$ such that, for every almost surely finite stopping time $s\\geq t_0$, we have\n$$\\P(X_t\\to\\infty\\mid\\F_s)\\geq \\frac{1}{2}\\quad\\text{a.s. on $\\big\\{X_s\\geq R(1+s)^{\\frac{\\beta}{1+\\alpha}}\\big\\}$.}$$\n\\end{lemma}"
+    },
+    "lean": {
+      "file": "StatementCheck/Lemmas.lean",
+      "theorem": "lemma_3_2",
+      "text": "theorem lemma_3_2\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (ℙ : Measure Ω) [IsProbabilityMeasure ℙ]\n    (ℱ : Filtration ℕ 𝒜) (X : ℕ → Ω → ℝ)\n    (adapted : ∀ t, Measurable[ℱ t] (X t)) (nonneg : ∀ t ω, 0 ≤ X t ω)\n    (a : ℝ) (a_pos : 0 < a) (α β ρ : ℝ) (hα : -1 < α ∧ α < 1) (hβ : 0 ≤ β ∧ β < (α + 1) / 2)\n    (hρ : 0 < ρ)\n    -- (H1)\n    (H1 : ∀ ε : ℝ, 0 < ε → ∃ L : ℝ, ∀ t : ℕ, ∀ᵐ ω ∂ℙ,\n      (ℙ⁻[{ω | L < |X (t + 1) ω - X t ω|}.indicator\n        (fun ω ↦ ENNReal.ofReal ((X (t + 1) ω - X t ω) ^ 2)) | ℱ t]) ω ≤ ENNReal.ofReal ε)\n    -- (2)\n    (t₀ : ℕ) (ht₀ : 1 ≤ t₀) (drift : ∀ t : ℕ, t₀ ≤ t → ∀ᵐ ω ∂ℙ, a ≤ X t ω →\n      ρ * (X t ω ^ α / (t : ℝ) ^ β) ≤ (ℙ[fun ω ↦ X (t + 1) ω - X t ω | ℱ t]) ω) :\n    ∃ R : ℝ, ∀ (s : Ω → ℕ∞) (hs : IsStoppingTime ℱ s), (∀ᵐ ω ∂ℙ, s ω < ⊤) →\n      (∀ᵐ ω ∂ℙ, (t₀ : ℕ∞) ≤ s ω) →\n        ∀ᵐ ω ∂ℙ, (∀ n : ℕ, s ω = n → R * (1 + (n : ℝ)) ^ (β / (1 + α)) ≤ X n ω) →\n          1 / 2 ≤ (ℙ[{ω | Tendsto (fun t ↦ X t ω) atTop atTop}.indicator (fun _ ↦ (1 : ℝ)) |\n            hs.measurableSpace]) ω := by"
+    }
+  }
+]

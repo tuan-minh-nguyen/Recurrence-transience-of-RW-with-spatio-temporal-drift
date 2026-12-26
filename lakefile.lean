@@ -12,3 +12,7 @@ require "leanprover-community" / "mathlib" from git
 @[default_target]
 lean_lib SpatioTemporalDrift where
   globs := #[`SpatioTemporalDrift.*]
+
+/-- The statements of the paper written out in terms of Mathlib, and examples. -/
+lean_lib StatementCheck where
+  globs := #[`StatementCheck.*]
