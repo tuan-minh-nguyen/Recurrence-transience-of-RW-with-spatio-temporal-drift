@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.Real.ENatENNReal
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.LebesgueBochner
 public import SpatioTemporalDrift.ConditionalStep
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-! # Conditional expectations: comparison, limits and additive functionals
@@ -13,6 +14,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
   expectations;
 * `add_mul_condExp_sum_le`: if `W_k + κ 𝟙_{S_k} ≤ 𝔼(W_{k+1} | 𝒢_k)` for every `k`, then
   `W_0 + κ 𝔼(∑_{k < n} 𝟙_{S_k} | 𝒢_0) ≤ 𝔼(W_n | 𝒢_0)`;
+* `ae_frequently_of_le_condExp`: repeated trials;
 * `condLExp_natCast_le` and `ae_lt_top_of_condLExp_lt_top`: conditional means of random times. -/
 
 public section
@@ -138,6 +140,69 @@ theorem add_mul_condExp_sum_le [IsFiniteMeasure μ] {𝒢 : Filtration ℕ m0} {
     rw [hω4'] at hω2'
     rw [Pi.add_apply, mul_add]
     linarith
+
+/-! ### Repeated trials -/
+
+/-- If `ℙ(H | m) ≥ ν`, then `ℙ(B ∩ Hᶜ) ≤ (1 - ν) ℙ(B)` for every `B ∈ m`. -/
+theorem measureReal_inter_compl_le [IsFiniteMeasure μ] (hm : m ≤ m0) {B H : Set Ω}
+    (hB : MeasurableSet[m] B) (hH : MeasurableSet H) {ν : ℝ}
+    (h : ∀ᵐ ω ∂μ, ν ≤ (μ[H.indicator (fun _ ↦ (1 : ℝ)) | m]) ω) :
+    μ.real (B ∩ Hᶜ) ≤ (1 - ν) * μ.real B := by
+  have hi : Integrable (H.indicator fun _ ↦ (1 : ℝ)) μ := (integrable_const _).indicator hH
+  have h1 : ν * μ.real B ≤ μ.real (B ∩ H) := by
+    calc ν * μ.real B = ∫ _ in B, ν ∂μ := by rw [setIntegral_const, smul_eq_mul, mul_comm]
+      _ ≤ ∫ ω in B, (μ[H.indicator (fun _ ↦ (1 : ℝ)) | m]) ω ∂μ :=
+          setIntegral_mono_ae (integrable_const _).integrableOn integrable_condExp.integrableOn h
+      _ = μ.real (B ∩ H) := by
+          rw [setIntegral_condExp hm hi hB, setIntegral_indicator hH, setIntegral_const,
+            smul_eq_mul, mul_one]
+  have h2 := measureReal_inter_add_sdiff (μ := μ) (s := B) hH
+  have h3 : B ∩ Hᶜ = B \ H := rfl
+  rw [h3]
+  linarith
+
+/-- Repeated trials: if `H_i ∈ m_j` for `i < j` and `ℙ(H_j | m_j) ≥ ν > 0` for every `j`, then
+`ℙ(⋂_{j = J}^{J + k} H_jᶜ) ≤ (1 - ν) ^ (k + 1)`, and hence almost surely infinitely many of the
+events `H_j` occur. -/
+theorem ae_frequently_of_le_condExp [IsProbabilityMeasure μ] {m : ℕ → MeasurableSpace Ω}
+    (hm : ∀ j, m j ≤ m0) {H : ℕ → Set Ω} (hH : ∀ j, MeasurableSet (H j))
+    (hHm : ∀ i j, i < j → MeasurableSet[m j] (H i)) {ν : ℝ} (hν : 0 < ν)
+    (h : ∀ j, ∀ᵐ ω ∂μ, ν ≤ (μ[(H j).indicator (fun _ ↦ (1 : ℝ)) | m j]) ω) :
+    ∀ᵐ ω ∂μ, ∃ᶠ j in atTop, ω ∈ H j := by
+  have hν1 : ν ≤ 1 := by
+    have h1 := measureReal_inter_compl_le (hm 0) MeasurableSet.univ (hH 0) (h 0)
+    have h2 : 0 ≤ μ.real (Set.univ ∩ (H 0)ᶜ) := measureReal_nonneg
+    rw [probReal_univ] at h1
+    linarith
+  have h1 : ∀ J k, μ.real (⋂ i ∈ Finset.range k, (H (J + i))ᶜ) ≤ (1 - ν) ^ k := by
+    intro J k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have hB : MeasurableSet[m (J + k)] (⋂ i ∈ Finset.range k, (H (J + i))ᶜ) :=
+        MeasurableSet.biInter (Set.to_countable _) fun i hi ↦
+          (hHm _ _ (by have := Finset.mem_range.1 hi; omega)).compl
+      have h2 : (⋂ i ∈ Finset.range (k + 1), (H (J + i))ᶜ) =
+          (⋂ i ∈ Finset.range k, (H (J + i))ᶜ) ∩ (H (J + k))ᶜ := by
+        rw [Finset.range_add_one, Finset.set_biInter_insert, Set.inter_comm]
+      rw [h2, pow_succ, mul_comm]
+      exact (measureReal_inter_compl_le (hm _) hB (hH _) (h _)).trans
+        (mul_le_mul_of_nonneg_left ih (by linarith))
+  have h2 : ∀ J, ∀ᵐ ω ∂μ, ∃ i, ω ∈ H (J + i) := by
+    intro J
+    have h3 : μ.real (⋂ i, (H (J + i))ᶜ) = 0 := by
+      refine le_antisymm (ge_of_tendsto' (tendsto_pow_atTop_nhds_zero_of_lt_one
+        (by linarith : 0 ≤ 1 - ν) (by linarith)) fun k ↦ ?_) measureReal_nonneg
+      refine (measureReal_mono ?_ (measure_ne_top μ _)).trans (h1 J k)
+      exact Set.subset_iInter₂ fun i _ ↦ Set.iInter_subset _ i
+    filter_upwards [measure_eq_zero_iff_ae_notMem.1
+      ((measureReal_eq_zero_iff (measure_ne_top μ _)).1 h3)] with ω hω
+    simpa using hω
+  filter_upwards [ae_all_iff.2 h2] with ω hω
+  rw [frequently_atTop]
+  intro J
+  obtain ⟨i, hi⟩ := hω J
+  exact ⟨J + i, Nat.le_add_right J i, hi⟩
 
 /-! ### Random times -/
 

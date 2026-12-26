@@ -33,6 +33,10 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} {ℱ : Filtrat
 @[expose] noncomputable def diffusiveTime (X : ℕ → Ω → ℝ) (r : ℝ) (s : Ω → ℕ∞) : Ω → ℕ∞ :=
   firstAfter (fun t ↦ {ω | scaledSq X t ω ≤ r}) s
 
+theorem le_diffusiveTime (X : ℕ → Ω → ℝ) (r : ℝ) (s : Ω → ℕ∞) (ω : Ω) :
+    s ω ≤ diffusiveTime X r s ω :=
+  le_firstAfter
+
 theorem scaledSq_nonneg (X : ℕ → Ω → ℝ) (t : ℕ) (ω : Ω) : 0 ≤ scaledSq X t ω := by
   unfold scaledSq
   positivity

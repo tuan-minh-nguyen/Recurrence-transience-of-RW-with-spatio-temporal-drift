@@ -34,6 +34,35 @@ theorem shift_of_eq {E : Type*} (Y : ℕ → Ω → E) {ω : Ω} {n : ℕ} (h : 
     shift Y s k ω = Y (n + k) ω := by
   simp [shift, h]
 
+/-- The value `X_s` at a random time `s`. (On `{s = ∞}` it has the irrelevant value `X_0`.) -/
+def valueAt {E : Type*} (Y : ℕ → Ω → E) (s : Ω → ℕ∞) (ω : Ω) : E :=
+  Y (s ω).toNat ω
+
+theorem valueAt_of_eq {E : Type*} (Y : ℕ → Ω → E) {ω : Ω} {n : ℕ} (h : s ω = n) :
+    valueAt Y s ω = Y n ω := by
+  simp [valueAt, h]
+
+theorem shift_zero {E : Type*} (Y : ℕ → Ω → E) (s : Ω → ℕ∞) : shift Y s 0 = valueAt Y s :=
+  rfl
+
+theorem measurable_of_isStoppingTime (hs : IsStoppingTime ℱ s) : Measurable s := by
+  refine measurable_to_countable' fun n ↦ ?_
+  have h1 : ∀ n : ℕ, MeasurableSet {ω | s ω = (n : ℕ∞)} := fun n ↦
+    ℱ.le n _ (hs.measurableSet_eq n)
+  cases n with
+  | top =>
+    have h2 : s ⁻¹' {⊤} = (⋃ n : ℕ, {ω | s ω = (n : ℕ∞)})ᶜ := by
+      ext ω
+      cases h : s ω with
+      | top => simp [h]
+      | coe n => simp [h]
+    rw [h2]
+    exact (MeasurableSet.iUnion h1).compl
+  | coe n => exact h1 n
+
+theorem measurableSet_lt_top (hs : IsStoppingTime ℱ s) : MeasurableSet {ω | s ω < ⊤} :=
+  measurable_of_isStoppingTime hs (MeasurableSet.of_discrete (s := Set.Iio ⊤))
+
 theorem isStoppingTime_add_natCast (hs : IsStoppingTime ℱ s) (k : ℕ) :
     IsStoppingTime ℱ (fun ω ↦ s ω + (k : ℕ∞)) :=
   hs.add_const' k
@@ -88,6 +117,41 @@ theorem measurableSet_inter_eq_natCast (hs : IsStoppingTime ℱ s) {A : Set Ω}
     MeasurableSet[ℱ n] (A ∩ {ω | s ω = (n : ℕ∞)}) := by
   have h1 := (hs.measurableSet_inter_eq_iff A n).1 (hA.inter (hs.measurableSet_eq' n))
   exact h1
+
+/-- An `ℱ_s`-measurable random variable is `ℱ_n`-measurable on `{s = n}`. -/
+theorem measurable_indicator_eq_natCast (hs : IsStoppingTime ℱ s) {N : Ω → ℝ}
+    (hN : Measurable[hs.measurableSpace] N) (n : ℕ) :
+    Measurable[ℱ n] ({ω | s ω = (n : ℕ∞)}.indicator N) := by
+  intro B hB
+  rw [Set.indicator_preimage]
+  have h1 : MeasurableSet[ℱ n] ((fun _ : Ω ↦ (0 : ℝ)) ⁻¹' B) :=
+    (measurable_const : Measurable[ℱ n] fun _ : Ω ↦ (0 : ℝ)) hB
+  exact (measurableSet_inter_eq_natCast hs (hN hB) n).union
+    (h1.diff (measurableSet_eq_natCast hs n))
+
+/-- If `σ` and `τ` are stopping times with `s ≤ σ` and `s ≤ τ`, and `A ∈ ℱ_s`, then the random time
+that is `σ` on `A` and `τ` on `Aᶜ` is a stopping time. -/
+theorem isStoppingTime_piecewise {σ τ : Ω → ℕ∞} {A : Set Ω} [DecidablePred (· ∈ A)]
+    (hs : IsStoppingTime ℱ s) (hσ : IsStoppingTime ℱ σ) (hτ : IsStoppingTime ℱ τ)
+    (hsσ : ∀ ω, s ω ≤ σ ω) (hsτ : ∀ ω, s ω ≤ τ ω) (hA : MeasurableSet[hs.measurableSpace] A) :
+    IsStoppingTime ℱ (A.piecewise σ τ) := by
+  intro n
+  have h1 : {ω | A.piecewise σ τ ω ≤ (n : ℕ∞)} =
+      ((A ∩ {ω | s ω ≤ (n : ℕ∞)}) ∩ {ω | σ ω ≤ (n : ℕ∞)}) ∪
+        ((Aᶜ ∩ {ω | s ω ≤ (n : ℕ∞)}) ∩ {ω | τ ω ≤ (n : ℕ∞)}) := by
+    ext ω
+    by_cases hω : ω ∈ A
+    · have h2 : A.piecewise σ τ ω = σ ω := Set.piecewise_eq_of_mem _ _ _ hω
+      simp only [Set.mem_ofPred_eq, h2, Set.mem_union, Set.mem_inter_iff, hω, Set.mem_compl_iff,
+        not_true_eq_false, false_and, or_false, true_and]
+      exact ⟨fun h ↦ ⟨(hsσ ω).trans h, h⟩, fun h ↦ h.2⟩
+    · have h2 : A.piecewise σ τ ω = τ ω := Set.piecewise_eq_of_notMem _ _ _ hω
+      simp only [Set.mem_ofPred_eq, h2, Set.mem_union, Set.mem_inter_iff, hω, Set.mem_compl_iff,
+        not_false_eq_true, false_and, false_or, true_and]
+      exact ⟨fun h ↦ ⟨(hsτ ω).trans h, h⟩, fun h ↦ h.2⟩
+  change MeasurableSet[ℱ n] {ω | A.piecewise σ τ ω ≤ (n : ℕ∞)}
+  rw [h1]
+  exact ((hA.2 n).inter (hσ n)).union ((hA.compl.2 n).inter (hτ n))
 
 theorem shift_preimage_eq {E : Type*} (Y : ℕ → Ω → E) (s : Ω → ℕ∞) (k : ℕ) (B : Set E) :
     shift Y s k ⁻¹' B = (⋃ n : ℕ, {ω | s ω = (n : ℕ∞)} ∩ Y (n + k) ⁻¹' B) ∪
@@ -162,6 +226,13 @@ theorem measurable_shift' {E : Type*} [MeasurableSpace E] (hs : IsStoppingTime �
     rw [h1]
     exact (MeasurableSet.iUnion fun n ↦ ℱ.le n _ (measurableSet_eq_natCast hs n)).compl
 
+/-- If `Y_t` is `ℱ_t`-measurable for every `t`, then `Y_s` is `ℱ_s`-measurable. -/
+theorem measurable_valueAt {E : Type*} [MeasurableSpace E] (hs : IsStoppingTime ℱ s)
+    {Y : ℕ → Ω → E} (hY : ∀ t, Measurable[ℱ t] (Y t)) :
+    Measurable[hs.measurableSpace] (valueAt Y s) := by
+  have h := measurable_shift hs hY 0
+  rwa [shift_zero, shiftFiltration_zero] at h
+
 theorem iUnion_eq_natCast_ae_eq_univ (hfin : ∀ᵐ ω ∂μ, s ω < ⊤) :
     (⋃ n : ℕ, {ω | s ω = (n : ℕ∞)}) =ᵐ[μ] Set.univ := by
   refine eventuallyEq_univ.2 ?_
@@ -220,17 +291,27 @@ theorem integrable_shift [IsFiniteMeasure μ] (hs : IsStoppingTime ℱ s)
         rw [ENNReal.tsum_mul_left, measure_iUnion (pairwise_disjoint_eq_natCast s) hAm]
     _ < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top μ _)
 
+/-- Conditional expectations given `m` of random variables that agree almost surely on an event
+`S ∈ m` agree almost surely on `S`. -/
+theorem condExp_congr_on [IsFiniteMeasure μ] {m : MeasurableSpace Ω} {S : Set Ω}
+    (hS : MeasurableSet[m] S) {f g : Ω → ℝ} (hf : Integrable f μ) (hg : Integrable g μ)
+    (hfg : ∀ᵐ ω ∂μ, ω ∈ S → f ω = g ω) : ∀ᵐ ω ∂μ, ω ∈ S → (μ[f | m]) ω = (μ[g | m]) ω := by
+  have h1 : S.indicator f =ᵐ[μ] S.indicator g := by
+    filter_upwards [hfg] with ω hω
+    by_cases hωS : ω ∈ S
+    · rw [Set.indicator_of_mem hωS, Set.indicator_of_mem hωS, hω hωS]
+    · rw [Set.indicator_of_notMem hωS, Set.indicator_of_notMem hωS]
+  have h2 := condExp_indicator hf hS
+  have h3 := condExp_indicator hg hS
+  filter_upwards [h2, h3, condExp_congr_ae (m := m) h1] with ω hω2 hω3 hω4 hω
+  rw [hω2, hω3, Set.indicator_of_mem hω, Set.indicator_of_mem hω] at hω4
+  exact hω4
+
 /-- Conditional expectations given `m` of functions that agree on an event `S ∈ m` agree on `S`. -/
 theorem condExp_ae_eq_on [IsFiniteMeasure μ] {m : MeasurableSpace Ω} {S : Set Ω}
     (hS : MeasurableSet[m] S) {f g : Ω → ℝ} (hf : Integrable f μ) (hg : Integrable g μ)
-    (hfg : ∀ ω ∈ S, f ω = g ω) : ∀ᵐ ω ∂μ, ω ∈ S → (μ[f | m]) ω = (μ[g | m]) ω := by
-  have h1 : S.indicator f = S.indicator g := Set.indicator_congr hfg
-  have h2 := condExp_indicator hf hS
-  have h3 := condExp_indicator hg hS
-  rw [h1] at h2
-  filter_upwards [h2, h3] with ω hω2 hω3 hω
-  rw [hω2, Set.indicator_of_mem hω, Set.indicator_of_mem hω] at hω3
-  exact hω3
+    (hfg : ∀ ω ∈ S, f ω = g ω) : ∀ᵐ ω ∂μ, ω ∈ S → (μ[f | m]) ω = (μ[g | m]) ω :=
+  condExp_congr_on hS hf hg (Eventually.of_forall hfg)
 
 /-- On `{s = n}` the conditional expectation given `ℱ_s` is the one given `ℱ_n`. -/
 theorem condExp_stoppingTime_eq [IsFiniteMeasure μ] (hs : IsStoppingTime ℱ s) (f : Ω → ℝ) :
@@ -462,6 +543,24 @@ theorem isStoppingTime_firstAfter (h : ∀ t : ℕ, MeasurableSet[ℱ t] ({ω | 
   change MeasurableSet[ℱ n] {ω | firstAfter P s ω ≤ n}
   rw [h1]
   exact MeasurableSet.biUnion (Set.to_countable _) fun t ht ↦ ℱ.mono ht _ (h t)
+
+/-- A version of `isStoppingTime_firstAfter` for events that depend on `ℱ_s`-measurable data. -/
+theorem isStoppingTime_firstAfter_of_eq
+    (h : ∀ n t : ℕ, n ≤ t → MeasurableSet[ℱ t] ({ω | s ω = (n : ℕ∞)} ∩ P t)) :
+    IsStoppingTime ℱ (firstAfter P s) := by
+  refine isStoppingTime_firstAfter fun t ↦ ?_
+  have h1 : {ω | s ω ≤ t} ∩ P t = ⋃ n ∈ Set.Iic t, {ω | s ω = (n : ℕ∞)} ∩ P t := by
+    ext ω
+    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_Iic, exists_prop]
+    constructor
+    · rintro ⟨h2, h3⟩
+      obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.1 (ne_top_of_le_ne_top (ENat.natCast_ne_top t) h2)
+      rw [← hn] at h2
+      exact ⟨n, by exact_mod_cast h2, hn.symm, h3⟩
+    · rintro ⟨n, hn, h2, h3⟩
+      exact ⟨by rw [h2]; exact_mod_cast hn, h3⟩
+  rw [h1]
+  exact MeasurableSet.biUnion (Set.to_countable _) fun n hn ↦ h n t hn
 
 /-- First times relative to the origin `s`. -/
 theorem firstAfter_eq_add {P : ℕ → Set Ω} {s : Ω → ℕ∞} {ω : Ω} (hs : s ω < ⊤) :
