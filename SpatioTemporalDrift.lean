@@ -1,5 +1,10 @@
 module
 
+public import SpatioTemporalDrift.ConditionalBounds
 public import SpatioTemporalDrift.ConditionalStep
 public import SpatioTemporalDrift.Model
 public import SpatioTemporalDrift.Moments
+public import SpatioTemporalDrift.Recurrence.ConcaveFunction
+public import SpatioTemporalDrift.Recurrence.DiffusiveScale
+public import SpatioTemporalDrift.StoppingTimes
+public import SpatioTemporalDrift.Taylor

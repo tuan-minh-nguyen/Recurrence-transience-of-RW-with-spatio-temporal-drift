@@ -69,6 +69,65 @@ theorem setIntegral_le_of_le_linear [IsFiniteMeasure μ] (hm : m ≤ m0) {S : Se
     _ ≤ ∫ ω in S, g ω ∂μ :=
         setIntegral_mono_on_ae ((hu.add hpi).add hqi) hg (hm S hS) h₂
 
+/-- The conditional expectation of `u + p D + q V` for `m`-measurable `u`, `p` and `q`. -/
+theorem condExp_add_mul_add_mul [IsFiniteMeasure μ] (hm : m ≤ m0) {u p q D V : Ω → ℝ}
+    (hu : StronglyMeasurable[m] u) (hp : StronglyMeasurable[m] p) (hq : StronglyMeasurable[m] q)
+    (hui : Integrable u μ) (hD : Integrable D μ) (hV : Integrable V μ)
+    (hpD : Integrable (fun ω ↦ p ω * D ω) μ) (hqV : Integrable (fun ω ↦ q ω * V ω) μ) :
+    μ[fun ω ↦ u ω + p ω * D ω + q ω * V ω | m] =ᵐ[μ]
+      fun ω ↦ u ω + p ω * (μ[D | m]) ω + q ω * (μ[V | m]) ω := by
+  have h1 : μ[(u + fun ω ↦ p ω * D ω) + fun ω ↦ q ω * V ω | m] =ᵐ[μ]
+      μ[u + fun ω ↦ p ω * D ω | m] + μ[fun ω ↦ q ω * V ω | m] := condExp_add (hui.add hpD) hqV m
+  have h2 : μ[u + fun ω ↦ p ω * D ω | m] =ᵐ[μ] μ[u | m] + μ[fun ω ↦ p ω * D ω | m] :=
+    condExp_add hui hpD m
+  have h3 : μ[fun ω ↦ p ω * D ω | m] =ᵐ[μ] p * μ[D | m] :=
+    condExp_mul_of_stronglyMeasurable_left hp hpD hD
+  have h4 : μ[fun ω ↦ q ω * V ω | m] =ᵐ[μ] q * μ[V | m] :=
+    condExp_mul_of_stronglyMeasurable_left hq hqV hV
+  have h5 : μ[u | m] = u := condExp_of_stronglyMeasurable hm hu hui
+  have h6 : (fun ω ↦ u ω + p ω * D ω + q ω * V ω) =
+      (u + fun ω ↦ p ω * D ω) + fun ω ↦ q ω * V ω := rfl
+  rw [h6]
+  filter_upwards [h1, h2, h3, h4] with ω hω1 hω2 hω3 hω4
+  rw [hω1, Pi.add_apply, hω2, Pi.add_apply, hω3, hω4, h5]
+  rfl
+
+/-- The one-step estimate on an event `S ∈ m`, for conditional expectations. If
+`f' ≤ u + p D + q V` on `S`, and `u + p 𝔼(D | m) + q 𝔼(V | m) ≤ g` on `S`, then `𝔼(f' | m) ≤ g`
+on `S`. -/
+theorem condExp_le_of_le_linear [IsFiniteMeasure μ] (hm : m ≤ m0) {S : Set Ω}
+    (hS : MeasurableSet[m] S) {f' u p q D V g : Ω → ℝ} (hu : StronglyMeasurable[m] u)
+    (hp : StronglyMeasurable[m] p) (hq : StronglyMeasurable[m] q)
+    (hD : Integrable D μ) (hV : Integrable V μ) (hf' : Integrable f' μ)
+    (hui : IntegrableOn u S μ) (hpD : IntegrableOn (fun ω ↦ p ω * D ω) S μ)
+    (hqV : IntegrableOn (fun ω ↦ q ω * V ω) S μ)
+    (h₁ : ∀ᵐ ω ∂μ, ω ∈ S → f' ω ≤ u ω + p ω * D ω + q ω * V ω)
+    (h₂ : ∀ᵐ ω ∂μ, ω ∈ S → u ω + p ω * (μ[D | m]) ω + q ω * (μ[V | m]) ω ≤ g ω) :
+    ∀ᵐ ω ∂μ, ω ∈ S → (μ[f' | m]) ω ≤ g ω := by
+  have hSm := hm S hS
+  have hind : ∀ {v W : Ω → ℝ}, IntegrableOn (fun ω ↦ v ω * W ω) S μ →
+      Integrable (fun ω ↦ S.indicator v ω * W ω) μ := by
+    intro v W h
+    refine (h.integrable_indicator hSm).congr (Eventually.of_forall fun ω ↦ ?_)
+    by_cases hω : ω ∈ S <;> simp [hω]
+  have h3 := condExp_add_mul_add_mul hm (hu.indicator hS) (hp.indicator hS) (hq.indicator hS)
+    (hui.integrable_indicator hSm) hD hV (hind hpD) (hind hqV)
+  have h4 : S.indicator f' ≤ᵐ[μ]
+      fun ω ↦ S.indicator u ω + S.indicator p ω * D ω + S.indicator q ω * V ω := by
+    filter_upwards [h₁] with ω hω
+    by_cases hωS : ω ∈ S
+    · simpa [hωS] using hω hωS
+    · simp [hωS]
+  have h5 := condExp_mono (m := m) (hf'.indicator hSm)
+    (((hui.integrable_indicator hSm).add (hind hpD)).add (hind hqV)) h4
+  have h6 := condExp_indicator hf' hS
+  filter_upwards [h₂, h3, h5, h6] with ω hω2 hω3 hω5 hω6 hωS
+  have h7 : (μ[f' | m]) ω = (μ[S.indicator f' | m]) ω := by
+    rw [hω6, Set.indicator_of_mem hωS]
+  rw [h7]
+  refine hω5.trans ((le_of_eq hω3).trans ?_)
+  simpa [hωS] using hω2 hωS
+
 /-- If `ν μ(B) ≤ μ(B ∩ E)` for every `m`-measurable `B ⊆ G`, then the conditional probability of `E`
 given `m` is at least `ν` almost surely on `G`. -/
 theorem le_condExp_indicator [IsFiniteMeasure μ] (hm : m ≤ m0) {E G : Set Ω}
