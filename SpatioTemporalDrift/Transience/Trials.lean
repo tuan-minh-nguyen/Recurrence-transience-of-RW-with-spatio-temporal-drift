@@ -75,7 +75,7 @@ theorem lt_valueAt_nextAbove {S : Ω → ℕ∞} {ω : Ω} (h : nextAbove X a S 
 
 /-- Lemma 3.1 at a stopping time `T ≥ t₀` with `X_T > a` on `{T < ∞}`, with
 `N = 2 R (1 + T) ^ δ`. -/
-theorem EscapeData.exists_trial_at [IsProbabilityMeasure μ] (h : EscapeData μ ℱ X a δ R c C t₀)
+theorem EscapeData.exists_trial_at (h : EscapeData μ ℱ X a δ R c C t₀)
     {T : Ω → ℕ∞} (hT : IsStoppingTime ℱ T) (hTt₀ : ∀ ω, (t₀ : ℕ∞) ≤ T ω)
     (hXT : ∀ ω, T ω < ⊤ → a < valueAt X T ω) :
     ∃ (τ : Ω → ℕ∞) (hτ : IsStoppingTime ℱ τ) (G : Set Ω),
@@ -127,8 +127,7 @@ theorem EscapeData.exists_trial_at [IsProbabilityMeasure μ] (h : EscapeData μ 
       _ = _ := by ring
 
 /-- **Step 2** of the proof of Theorem 1.2: the construction of the trials. -/
-theorem EscapeData.exists_trialSequence [IsProbabilityMeasure μ]
-    (h : EscapeData μ ℱ X a δ R c C t₀) (hT₀ : t₀ ≤ T₀) :
+theorem EscapeData.exists_trialSequence (h : EscapeData μ ℱ X a δ R c C t₀) (hT₀ : t₀ ≤ T₀) :
     Nonempty (TrialSequence μ ℱ X a δ R (c / (2 * R)) (C * (4 * R ^ 2)) T₀) := by
   have hT₀' : (t₀ : ℕ∞) ≤ T₀ := by exact_mod_cast hT₀
   -- the times at which a trial may begin

@@ -1,0 +1,668 @@
+{
+  "nodes": {
+    "thm:main": {
+      "kind": "theorem",
+      "section": "Introduction",
+      "name": "Theorem 1.1",
+      "lines": [
+        131,
+        145
+      ],
+      "proof": [
+        440,
+        517
+      ],
+      "refs": [
+        "eq:drift-upper",
+        "lem:Y-drift",
+        "lem:interval-exit",
+        "eq:exit-time",
+        "eq:time-comparison",
+        "eq:Hj-bound"
+      ]
+    },
+    "thm:transience": {
+      "kind": "theorem",
+      "section": "Introduction",
+      "name": "Theorem 1.2",
+      "lines": [
+        161,
+        166
+      ],
+      "proof": [
+        679,
+        763
+      ],
+      "refs": [
+        "lem:one-trial",
+        "eq:terminal",
+        "lem:escape-scale",
+        "eq:sojourn-mean",
+        "eq:cond-rt",
+        "eq:inclusion-transience",
+        "eq:trial-prob",
+        "eq:trial-dur",
+        "eq:wait",
+        "eq:diverge",
+        "eq:Stau",
+        "eq:normalized"
+      ]
+    },
+    "lem:Y-drift": {
+      "kind": "lemma",
+      "section": "Recurrence",
+      "name": "Lemma 2.1",
+      "lines": [
+        210,
+        214
+      ],
+      "proof": [
+        216,
+        271
+      ],
+      "refs": [
+        "eq:drift-upper",
+        "cond.moment",
+        "eq:Y-drift",
+        "r.choice",
+        "drift.Y2"
+      ]
+    },
+    "lem:interval-exit": {
+      "kind": "lemma",
+      "section": "Recurrence",
+      "name": "Lemma 2.2",
+      "lines": [
+        311,
+        325
+      ],
+      "proof": [
+        327,
+        436
+      ],
+      "refs": [
+        "eq:interval-drift",
+        "drift.upper",
+        "drift.lower",
+        "eq:interval-threshold",
+        "eq:g-derivatives",
+        "concave.inq",
+        "eq:taylor-g",
+        "eq:taylor-upper",
+        "eq:gsecond-comparison",
+        "eq:U-square-drift",
+        "eq:reach-lb"
+      ]
+    },
+    "lem:one-trial": {
+      "kind": "lemma",
+      "section": "Transience",
+      "name": "Lemma 3.1",
+      "lines": [
+        521,
+        530
+      ],
+      "proof": [
+        532,
+        615
+      ],
+      "refs": [
+        "ineq:drift2",
+        "eq:trial-success",
+        "eq:trial-duration",
+        "eq:upward-jump",
+        "eq:large-jump",
+        "eq:trial-launch",
+        "eq:square-lower",
+        "eq:square-upper",
+        "eq:dur1",
+        "eq:growth-duration"
+      ]
+    },
+    "lem:escape-scale": {
+      "kind": "lemma",
+      "section": "Transience",
+      "name": "Lemma 3.2",
+      "lines": [
+        618,
+        621
+      ],
+      "proof": [
+        624,
+        677
+      ],
+      "refs": [
+        "ineq:drift2",
+        "eq:level-growth",
+        "eq:escape-drift",
+        "eq:escape-failure",
+        "eq:escape-bound"
+      ]
+    },
+    "eq:drift-upper": {
+      "kind": "equation",
+      "section": "Introduction",
+      "name": "(1)",
+      "lines": [
+        135,
+        135
+      ],
+      "stated_in": "thm:main",
+      "proved_in": null
+    },
+    "ineq:drift2": {
+      "kind": "equation",
+      "section": "Introduction",
+      "name": "(2)",
+      "lines": [
+        163,
+        163
+      ],
+      "stated_in": "thm:transience",
+      "proved_in": null
+    },
+    "cond.moment": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(3)",
+      "lines": [
+        221,
+        221
+      ],
+      "stated_in": null,
+      "proved_in": "lem:Y-drift"
+    },
+    "eq:Y-drift": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(4)",
+      "lines": [
+        226,
+        226
+      ],
+      "stated_in": null,
+      "proved_in": "lem:Y-drift"
+    },
+    "r.choice": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(5)",
+      "lines": [
+        232,
+        232
+      ],
+      "stated_in": null,
+      "proved_in": "lem:Y-drift"
+    },
+    "drift.Y2": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(6)",
+      "lines": [
+        240,
+        240
+      ],
+      "stated_in": null,
+      "proved_in": "lem:Y-drift"
+    },
+    "eq:interval-drift": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(7)",
+      "lines": [
+        316,
+        316
+      ],
+      "stated_in": "lem:interval-exit",
+      "proved_in": null
+    },
+    "drift.upper": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(8)",
+      "lines": [
+        329,
+        329
+      ],
+      "stated_in": null,
+      "proved_in": "lem:interval-exit"
+    },
+    "drift.lower": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(9)",
+      "lines": [
+        334,
+        334
+      ],
+      "stated_in": null,
+      "proved_in": "lem:interval-exit"
+    },
+    "eq:interval-constants": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(10)",
+      "lines": [
+        337,
+        337
+      ],
+      "stated_in": null,
+      "proved_in": "lem:interval-exit"
+    },
+    "eq:interval-threshold": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(11)",
+      "lines": [
+        340,
+        340
+      ],
+      "stated_in": null,
+      "proved_in": "lem:interval-exit"
+    },
+    "eq:g-derivatives": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(12)",
+      "lines": [
+        344,
+        344
+      ],
+      "stated_in": null,
+      "proved_in": "lem:interval-exit"
+    },
+    "concave.inq": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(13)",
+      "lines": [
+        361,
+        361
+      ],
+      "stated_in": null,
+      "proved_in": "lem:interval-exit"
+    },
+    "eq:taylor-g": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(14)",
+      "lines": [
+        364,
+        364
+      ],
+      "stated_in": null,
+      "proved_in": "lem:interval-exit"
+    },
+    "eq:taylor-upper": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(15)",
+      "lines": [
+        370,
+        370
+      ],
+      "stated_in": null,
+      "proved_in": "lem:interval-exit"
+    },
+    "eq:gsecond-comparison": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(16)",
+      "lines": [
+        383,
+        383
+      ],
+      "stated_in": null,
+      "proved_in": "lem:interval-exit"
+    },
+    "eq:U-square-drift": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(17)",
+      "lines": [
+        405,
+        405
+      ],
+      "stated_in": null,
+      "proved_in": "lem:interval-exit"
+    },
+    "eq:reach-lb": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(18)",
+      "lines": [
+        420,
+        420
+      ],
+      "stated_in": null,
+      "proved_in": "lem:interval-exit"
+    },
+    "eq:exit-time": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(19)",
+      "lines": [
+        451,
+        451
+      ],
+      "stated_in": null,
+      "proved_in": "thm:main"
+    },
+    "eq:Hj-definition": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(20)",
+      "lines": [
+        460,
+        460
+      ],
+      "stated_in": null,
+      "proved_in": "thm:main"
+    },
+    "eq:time-comparison": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(21)",
+      "lines": [
+        472,
+        472
+      ],
+      "stated_in": null,
+      "proved_in": "thm:main"
+    },
+    "eq:Hj-bound": {
+      "kind": "equation",
+      "section": "Recurrence",
+      "name": "(22)",
+      "lines": [
+        495,
+        495
+      ],
+      "stated_in": null,
+      "proved_in": "thm:main"
+    },
+    "eq:terminal": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(23)",
+      "lines": [
+        525,
+        525
+      ],
+      "stated_in": "lem:one-trial",
+      "proved_in": null
+    },
+    "eq:inclusion": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(24)",
+      "lines": [
+        526,
+        526
+      ],
+      "stated_in": "lem:one-trial",
+      "proved_in": null
+    },
+    "eq:trial-success": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(25)",
+      "lines": [
+        527,
+        527
+      ],
+      "stated_in": "lem:one-trial",
+      "proved_in": null
+    },
+    "eq:trial-duration": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(26)",
+      "lines": [
+        528,
+        528
+      ],
+      "stated_in": "lem:one-trial",
+      "proved_in": null
+    },
+    "eq:upward-jump": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(27)",
+      "lines": [
+        537,
+        537
+      ],
+      "stated_in": null,
+      "proved_in": "lem:one-trial"
+    },
+    "eq:large-jump": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(28)",
+      "lines": [
+        560,
+        560
+      ],
+      "stated_in": null,
+      "proved_in": "lem:one-trial"
+    },
+    "eq:trial-launch": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(29)",
+      "lines": [
+        566,
+        566
+      ],
+      "stated_in": null,
+      "proved_in": "lem:one-trial"
+    },
+    "eq:square-lower": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(30)",
+      "lines": [
+        577,
+        577
+      ],
+      "stated_in": null,
+      "proved_in": "lem:one-trial"
+    },
+    "eq:square-upper": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(31)",
+      "lines": [
+        580,
+        580
+      ],
+      "stated_in": null,
+      "proved_in": "lem:one-trial"
+    },
+    "eq:dur1": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(32)",
+      "lines": [
+        588,
+        588
+      ],
+      "stated_in": null,
+      "proved_in": "lem:one-trial"
+    },
+    "eq:growth-duration": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(33)",
+      "lines": [
+        595,
+        595
+      ],
+      "stated_in": null,
+      "proved_in": "lem:one-trial"
+    },
+    "eq:level-growth": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(34)",
+      "lines": [
+        630,
+        630
+      ],
+      "stated_in": null,
+      "proved_in": "lem:escape-scale"
+    },
+    "eq:escape-drift": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(35)",
+      "lines": [
+        635,
+        635
+      ],
+      "stated_in": null,
+      "proved_in": "lem:escape-scale"
+    },
+    "eq:escape-failure": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(36)",
+      "lines": [
+        651,
+        651
+      ],
+      "stated_in": null,
+      "proved_in": "lem:escape-scale"
+    },
+    "eq:escape-bound": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(37)",
+      "lines": [
+        654,
+        654
+      ],
+      "stated_in": null,
+      "proved_in": "lem:escape-scale"
+    },
+    "eq:sojourn-mean": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(38)",
+      "lines": [
+        680,
+        680
+      ],
+      "stated_in": null,
+      "proved_in": "thm:transience"
+    },
+    "eq:cond-rt": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(39)",
+      "lines": [
+        684,
+        684
+      ],
+      "stated_in": null,
+      "proved_in": "thm:transience"
+    },
+    "eq:inclusion-transience": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(40)",
+      "lines": [
+        706,
+        706
+      ],
+      "stated_in": null,
+      "proved_in": "thm:transience"
+    },
+    "eq:trial-prob": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(41)",
+      "lines": [
+        708,
+        708
+      ],
+      "stated_in": null,
+      "proved_in": "thm:transience"
+    },
+    "eq:trial-dur": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(42)",
+      "lines": [
+        709,
+        709
+      ],
+      "stated_in": null,
+      "proved_in": "thm:transience"
+    },
+    "eq:wait": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(43)",
+      "lines": [
+        715,
+        715
+      ],
+      "stated_in": null,
+      "proved_in": "thm:transience"
+    },
+    "eq:diverge": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(44)",
+      "lines": [
+        721,
+        721
+      ],
+      "stated_in": null,
+      "proved_in": "thm:transience"
+    },
+    "eq:Stau": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(45)",
+      "lines": [
+        725,
+        725
+      ],
+      "stated_in": null,
+      "proved_in": "thm:transience"
+    },
+    "eq:normalized": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(46)",
+      "lines": [
+        735,
+        735
+      ],
+      "stated_in": null,
+      "proved_in": "thm:transience"
+    },
+    "eq:timely-prob": {
+      "kind": "equation",
+      "section": "Transience",
+      "name": "(47)",
+      "lines": [
+        753,
+        753
+      ],
+      "stated_in": null,
+      "proved_in": "thm:transience"
+    }
+  },
+  "equations": 47,
+  "unresolved": [],
+  "never_cited": [
+    "eq:interval-constants",
+    "eq:Hj-definition",
+    "eq:inclusion",
+    "eq:timely-prob"
+  ]
+}

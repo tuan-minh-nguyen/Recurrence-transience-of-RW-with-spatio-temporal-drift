@@ -344,7 +344,7 @@ theorem integrable_shift [IsFiniteMeasure μ] (hs : IsStoppingTime ℱ s) {f : �
 
 /-- Conditional expectations given `m` of random variables that agree almost surely on an event
 `S ∈ m` agree almost surely on `S`. -/
-theorem condExp_congr_on [IsFiniteMeasure μ] {m : MeasurableSpace Ω} {S : Set Ω}
+theorem condExp_congr_on {m : MeasurableSpace Ω} {S : Set Ω}
     (hS : MeasurableSet[m] S) {f g : Ω → ℝ} (hf : Integrable f μ) (hg : Integrable g μ)
     (hfg : ∀ᵐ ω ∂μ, ω ∈ S → f ω = g ω) : ∀ᵐ ω ∂μ, ω ∈ S → (μ[f | m]) ω = (μ[g | m]) ω := by
   have h1 : S.indicator f =ᵐ[μ] S.indicator g := by
@@ -359,7 +359,7 @@ theorem condExp_congr_on [IsFiniteMeasure μ] {m : MeasurableSpace Ω} {S : Set 
   exact hω4
 
 /-- Conditional expectations given `m` of functions that agree on an event `S ∈ m` agree on `S`. -/
-theorem condExp_ae_eq_on [IsFiniteMeasure μ] {m : MeasurableSpace Ω} {S : Set Ω}
+theorem condExp_ae_eq_on {m : MeasurableSpace Ω} {S : Set Ω}
     (hS : MeasurableSet[m] S) {f g : Ω → ℝ} (hf : Integrable f μ) (hg : Integrable g μ)
     (hfg : ∀ ω ∈ S, f ω = g ω) : ∀ᵐ ω ∂μ, ω ∈ S → (μ[f | m]) ω = (μ[g | m]) ω :=
   condExp_congr_on hS hf hg (Eventually.of_forall hfg)

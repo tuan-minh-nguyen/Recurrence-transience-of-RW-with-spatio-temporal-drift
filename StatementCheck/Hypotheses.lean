@@ -60,8 +60,7 @@ theorem hypothesisH1_iff [IsProbabilityMeasure μ] (hX : Adapted ℱ X) :
         exact tailSq_le X L t ω)
 
 /-- (H2) in terms of the usual conditional expectation, for square integrable increments. -/
-theorem hypothesisH2_iff [IsProbabilityMeasure μ]
-    (hint : ∀ t, Integrable (fun ω ↦ (X (t + 1) ω - X t ω) ^ 2) μ) :
+theorem hypothesisH2_iff (hint : ∀ t, Integrable (fun ω ↦ (X (t + 1) ω - X t ω) ^ 2) μ) :
     HypothesisH2 μ ℱ X a ↔
       ∃ B : ℝ, 0 < B ∧ ∀ t, ∀ᵐ ω ∂μ, a ≤ X t ω →
         B ≤ (μ[fun ω ↦ (X (t + 1) ω - X t ω) ^ 2 | ℱ t]) ω := by

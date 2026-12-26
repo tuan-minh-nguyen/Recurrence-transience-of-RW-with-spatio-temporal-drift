@@ -1,0 +1,64 @@
+name: Lean verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lean build and axiom audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the manuscript and the Lean sources
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Lean toolchain
+        uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
+        with:
+          auto-config: 'false'
+          use-github-cache: 'false'
+          use-mathlib-cache: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+
+      - name: Fetch the pinned Mathlib artifacts
+        run: |
+          set -euo pipefail
+          lean --version
+          lake --version
+          mapfile -t imports < <(git grep -h -E '^((public|meta)[[:space:]]+)*import[[:space:]]+Mathlib[.]' -- '*.lean' | awk '{ print $NF }' | sort -u)
+          test "${#imports[@]}" -gt 0
+          lake exe cache get "${imports[@]}"
+          git diff --exit-code -- lean-toolchain lakefile.lean lake-manifest.json
+
+      - name: Verify every Lean module and run the guards
+        run: |
+          set -euo pipefail
+          bash scripts/check_all.sh 2>&1 | tee "$RUNNER_TEMP/verification.log"
+          git diff --exit-code
+
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lean-verification-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verification.log
+          if-no-files-found: ignore
+          retention-days: 14

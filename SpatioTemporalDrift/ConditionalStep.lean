@@ -82,7 +82,7 @@ theorem condExp_le_of_le_linear [IsFiniteMeasure μ] (hm : m ≤ m0) {S : Set Ω
   simpa [hωS] using hω2 hωS
 
 /-- Monotonicity of the conditional expectation on an event `S ∈ m`. -/
-theorem condExp_mono_on [IsFiniteMeasure μ] {S : Set Ω} (hm : m ≤ m0) (hS : MeasurableSet[m] S)
+theorem condExp_mono_on {S : Set Ω} (hm : m ≤ m0) (hS : MeasurableSet[m] S)
     {f g : Ω → ℝ} (hf : Integrable f μ) (hg : Integrable g μ)
     (h : ∀ᵐ ω ∂μ, ω ∈ S → f ω ≤ g ω) : ∀ᵐ ω ∂μ, ω ∈ S → (μ[f | m]) ω ≤ (μ[g | m]) ω := by
   have h1 : S.indicator f ≤ᵐ[μ] S.indicator g := by
