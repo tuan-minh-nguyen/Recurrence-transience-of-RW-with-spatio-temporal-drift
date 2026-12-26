@@ -43,7 +43,6 @@ structure TrialSequence (μ : Measure Ω) (ℱ : Filtration ℕ m0) (X : ℕ →
   T_zero : T 0 = nextAbove X a (nextBelow X a fun _ ↦ (T₀ : ℕ∞))
   T_succ : ∀ j, T (j + 1) = nextAbove X a (nextBelow X a (τ j))
   measurableSet_G : ∀ j, MeasurableSet[(isStoppingTime_τ j).measurableSpace] (G j)
-  T_lt_top_of_mem_G : ∀ j, ∀ ω ∈ G j, T j ω < ⊤
   T_le_τ : ∀ j ω, T j ω ≤ τ j ω
   /-- On `{T_j < ∞}` the time `τ_j` is almost surely finite. -/
   τ_lt_top : ∀ j, ∀ᵐ ω ∂μ, T j ω < ⊤ → τ j ω < ⊤
@@ -151,7 +150,7 @@ theorem EscapeData.exists_trialSequence [IsProbabilityMeasure μ]
     (fun _ T ↦ ⟨nextAbove X a (nextBelow X a (τ T)),
       hnext (hτ T) fun ω ↦ (T.2.2.1 ω).trans (hTτ T ω)⟩) j
   refine ⟨⟨fun j ↦ (T j).1, fun j ↦ τ (T j), fun j ↦ G (T j), fun j ↦ (T j).2.1,
-    fun j ↦ hτ (T j), rfl, fun j ↦ rfl, fun j ↦ hG (T j), fun j ↦ hGT (T j), fun j ↦ hTτ (T j),
+    fun j ↦ hτ (T j), rfl, fun j ↦ rfl, fun j ↦ hG (T j), fun j ↦ hTτ (T j),
     fun j ↦ ?_, fun j ↦ ?_, fun j ↦ ?_, fun j ↦ ?_, fun j ↦ ?_, fun j ↦ ?_⟩⟩
   · filter_upwards [hprop (T j)] with ω hω hωT using (hω hωT).1
   · filter_upwards [hprop (T j)] with ω hω t ht

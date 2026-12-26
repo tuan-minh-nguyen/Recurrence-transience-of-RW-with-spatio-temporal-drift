@@ -765,7 +765,8 @@ theorem stopAt_succ_of_ge (h : τ ω ≤ k) : stopAt x τ (k + 1) ω = stopAt x 
   rw [stopAt_of_ge h, stopAt_of_ge (h.trans (by exact_mod_cast Nat.le_succ k))]
 
 theorem measurable_stopAt [MeasurableSpace E] {𝒢 : Filtration ℕ m0}
-    (hx : ∀ k, Measurable[𝒢 k] (x k)) (hτ : IsStoppingTime 𝒢 τ) (k : ℕ) : Measurable[𝒢 k] (stopAt x τ k) := by
+    (hx : ∀ k, Measurable[𝒢 k] (x k)) (hτ : IsStoppingTime 𝒢 τ) (k : ℕ) :
+    Measurable[𝒢 k] (stopAt x τ k) := by
   induction k with
   | zero =>
     rw [stopAt_zero]

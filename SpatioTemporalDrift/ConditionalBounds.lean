@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Real.ENatENNReal
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.LebesgueBochner
+public import Mathlib.Probability.Process.Filtration
 public import SpatioTemporalDrift.ConditionalStep
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence

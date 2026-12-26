@@ -7,7 +7,7 @@ public import Mathlib.MeasureTheory.Function.L2Space
 
 Hypothesis (H1) implies that the increments, and hence the process itself, are square integrable.
 We then rewrite (H1) and (H2) for the real-valued conditional expectation `μ[· | ℱ t]`, and record
-the uniform bound on the conditional second moments and the lower bound for the truncated ones. -/
+the uniform bound on the conditional second moments. -/
 
 @[expose] public section
 
@@ -104,13 +104,6 @@ theorem HypothesisH1.integrable_tailSq [IsProbabilityMeasure μ] (h1 : Hypothesi
   rw [Real.norm_of_nonneg (tailSq_nonneg X L t ω)]
   exact tailSq_le X L t ω
 
-theorem HypothesisH1.integrable_truncSq [IsProbabilityMeasure μ] (h1 : HypothesisH1 μ ℱ X)
-    (hX : Adapted ℱ X) (L : ℝ) (t : ℕ) : Integrable (truncSq X L t) μ := by
-  refine (h1.integrable_sq_increment hX t).mono' (measurable_truncSq hX L t).aestronglyMeasurable
-    (Eventually.of_forall fun ω ↦ ?_)
-  rw [Real.norm_of_nonneg (truncSq_nonneg X L t ω)]
-  exact truncSq_le X L t ω
-
 /-- Under (H1) the increments are square integrable. -/
 theorem HypothesisH1.memLp_increment [IsProbabilityMeasure μ] (h1 : HypothesisH1 μ ℱ X)
     (hX : Adapted ℱ X) (t : ℕ) : MemLp (increment X t) 2 μ :=
@@ -154,17 +147,6 @@ theorem HypothesisH1.exists_condExp_tailSq_le [IsProbabilityMeasure μ] (h1 : Hy
   rw [hω2, ENNReal.ofReal_le_ofReal_iff hε.le] at hω
   exact hω3.trans hω
 
-/-- The expectation of the tail part of the squared increments is uniformly small. -/
-theorem HypothesisH1.exists_integral_tailSq_le [IsProbabilityMeasure μ] (h1 : HypothesisH1 μ ℱ X)
-    (hX : Adapted ℱ X) {ε : ℝ} (hε : 0 < ε) :
-    ∃ L, 0 ≤ L ∧ ∀ t, ∫ ω, tailSq X L t ω ∂μ ≤ ε := by
-  obtain ⟨L, hL0, hL⟩ := h1.exists_condExp_tailSq_le hX hε 0
-  refine ⟨L, hL0, fun t ↦ ?_⟩
-  rw [← integral_condExp (ℱ.le t)]
-  calc ∫ ω, (μ[tailSq X L t | ℱ t]) ω ∂μ ≤ ∫ _, ε ∂μ :=
-        integral_mono_ae integrable_condExp (integrable_const _) (hL t)
-    _ = ε := by simp
-
 /-- Under (H1) the conditional second moments of the increments are uniformly bounded. -/
 theorem HypothesisH1.exists_condExp_sq_le [IsProbabilityMeasure μ] (h1 : HypothesisH1 μ ℱ X)
     (hX : Adapted ℱ X) :
@@ -195,23 +177,5 @@ theorem HypothesisH2.exists_le_condExp_sq [IsProbabilityMeasure μ] (h2 : Hypoth
   rcases h3 with h3 | h3
   · exact h3
   · linarith
-
-/-- Under (H1) and (H2) the conditional second moments of the truncated increments are bounded below
-on `{X_t ≥ a}`, for all large truncation levels. -/
-theorem HypothesisH2.exists_le_condExp_truncSq [IsProbabilityMeasure μ]
-    (h2 : HypothesisH2 μ ℱ X a) (h1 : HypothesisH1 μ ℱ X) (hX : Adapted ℱ X) :
-    ∃ B L, 0 < B ∧ 0 < L ∧ ∀ t, ∀ᵐ ω ∂μ, a ≤ X t ω →
-      B ≤ (μ[truncSq X L t | ℱ t]) ω := by
-  obtain ⟨B, hB, h⟩ := h2.exists_le_condExp_sq h1 hX
-  obtain ⟨L, hL1, hL⟩ := h1.exists_condExp_tailSq_le hX (half_pos hB) 1
-  refine ⟨B / 2, L, half_pos hB, by linarith, fun t ↦ ?_⟩
-  have h3 := condExp_add (h1.integrable_truncSq hX L t) (h1.integrable_tailSq hX L t) (ℱ t)
-  have h4 : truncSq X L t + tailSq X L t = fun ω ↦ increment X t ω ^ 2 :=
-    funext (truncSq_add_tailSq X L t)
-  rw [h4] at h3
-  filter_upwards [h t, hL t, h3] with ω hω hω2 hω3 hωa
-  have h5 := hω hωa
-  rw [hω3, Pi.add_apply] at h5
-  linarith
 
 end SpatioTemporalDrift

@@ -3,6 +3,7 @@ module
 public import Mathlib.Probability.Notation
 public import SpatioTemporalDrift.ConditionalBounds
 public import SpatioTemporalDrift.StoppingTimes
+import Mathlib.Probability.Martingale.Convergence
 
 /-! # Conditioning on `ℱ_s`
 

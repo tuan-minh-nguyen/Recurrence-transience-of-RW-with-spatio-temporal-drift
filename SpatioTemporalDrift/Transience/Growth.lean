@@ -616,21 +616,6 @@ theorem growth (hℓ : ℓ = L (B / 100)) (hN : Measurable[𝒢 0] N) (hE : Meas
     (fun n ↦ (hω1 M n ⟨hω, hM⟩).1) (fun n ↦ (hω1 M n ⟨hω, hM⟩).2.1)
     fun n ↦ (hω1 M n ⟨hω, hM⟩).2.2
 
-/-- `τ < ∞` almost surely on `E`. -/
-theorem ae_growthIndex_lt_top (hℓ : ℓ = L (B / 100)) (hN : Measurable[𝒢 0] N)
-    (hE : MeasurableSet[𝒢 0] E)
-    (hEx : ∀ ω ∈ E, x 0 ω ∈ Set.Ioc a (N ω) ∧ 2 * ℓ ≤ N ω) :
-    ∀ᵐ ω ∂μ, ω ∈ E → growthIndex x a N ω < ⊤ := by
-  have hst := isStoppingTime_growthIndex hu.bounds.adapted a hN
-  refine ae_lt_top_of_condLExp_lt_top (𝒢.le 0) (measurable_of_isStoppingTime hst) hE ?_
-  have h1 := condLExp_natCast_le (μ := μ) (m := 𝒢 0) (S := E)
-    (K := fun ω ↦ 5 / B * N ω ^ 2 *
-      (μ⟦{ω | N ω < valueAt x (growthIndex x a N) ω} | 𝒢 0⟧) ω)
-    (fun k ↦ 𝒢.le k _ (hst.measurableSet_gt k)) fun n ↦ by
-      filter_upwards [hu.growth hℓ hN hE hEx] with ω hω hωE using (hω hωE).1 n
-  filter_upwards [h1] with ω hω hωE
-  exact (hω hωE).trans_lt ENNReal.ofReal_lt_top
-
 end UpwardDrift
 
 end SpatioTemporalDrift

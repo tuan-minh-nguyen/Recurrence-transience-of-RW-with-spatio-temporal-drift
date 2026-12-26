@@ -30,7 +30,6 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} {ℱ : Filtrat
 structure EscapeData (μ : Measure Ω) (ℱ : Filtration ℕ m0) (X : ℕ → Ω → ℝ) (a δ R c C : ℝ)
     (t₀ : ℕ) : Prop where
   adapted : Adapted ℱ X
-  a_pos : 0 < a
   R_pos : 1 ≤ R
   c_pos : 0 < c
   C_pos : 0 < C
@@ -67,7 +66,7 @@ theorem exists_escapeData [IsProbabilityMeasure μ] (hX : Adapted ℱ X) (hnonne
   have h1α : 0 < 1 + α := by linarith [hα.1]
   obtain ⟨R, hR, hescape⟩ := exists_escape hX hnonneg ha h1 hα hβ hρ ht₀ hdrift
   obtain ⟨N₀, c, C, hc, hC, htrial⟩ := exists_one_trial_on hX hnonneg ha h1 h2 hρ hdrift
-  refine ⟨max R N₀, c, C, hX, ha, hR.trans (le_max_left _ _), hc, hC,
+  refine ⟨max R N₀, c, C, hX, hR.trans (le_max_left _ _), hc, hC,
     div_nonneg hβ.1 h1α.le, ?_, ht₀, fun s hs hst₀ ↦ ?_, fun s hs N A hst₀ hN hA hAN ↦ ?_⟩
   · rw [div_lt_iff₀ h1α]
     linarith [hβ.2]
