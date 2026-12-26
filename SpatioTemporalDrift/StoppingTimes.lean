@@ -106,6 +106,11 @@ theorem measurable_of_isStoppingTime (hs : IsStoppingTime ℱ s) : Measurable s 
     exact (MeasurableSet.iUnion h1).compl
   | coe n => exact h1 n
 
+/-- A stopping time `s` is `ℱ_s`-measurable. -/
+theorem measurable_self_of_isStoppingTime (hs : IsStoppingTime ℱ s) :
+    Measurable[hs.measurableSpace] s :=
+  fun B _ ↦ hs.measurable (@MeasurableSet.of_discrete (WithTop ℕ) _ _ B)
+
 theorem measurable_sub_of_isStoppingTime {σ : Ω → ℕ∞} (hσ : IsStoppingTime ℱ σ)
     (hs : IsStoppingTime ℱ s) : Measurable fun ω ↦ σ ω - s ω :=
   (measurable_of_countable fun p : ℕ∞ × ℕ∞ ↦ p.1 - p.2).comp
@@ -411,12 +416,10 @@ structure HasMomentBounds (μ : Measure Ω) (𝒢 : Filtration ℕ m0) (x : ℕ 
 
 variable {X : ℕ → Ω → ℝ} {a : ℝ}
 
-/-- (H1) and (H2) provide the constants. -/
-theorem exists_hasMomentBounds [IsProbabilityMeasure μ] (hX : Adapted ℱ X)
-    (hnonneg : ∀ t ω, 0 ≤ X t ω) (h1 : HypothesisH1 μ ℱ X) (h2 : HypothesisH2 μ ℱ X a) :
-    ∃ (B K₀ : ℝ) (L : ℝ → ℝ), 0 < B ∧ 0 < K₀ ∧ (∀ ε, 1 ≤ L ε) ∧
-      HasMomentBounds μ ℱ X a B K₀ L := by
-  obtain ⟨B, hB, hB'⟩ := h2.exists_le_condExp_sq h1 hX
+/-- (H1) provides the constants for the upper bounds; the lower bound holds with `B = 0`. -/
+theorem exists_hasMomentBounds_zero [IsProbabilityMeasure μ] (hX : Adapted ℱ X)
+    (hnonneg : ∀ t ω, 0 ≤ X t ω) (h1 : HypothesisH1 μ ℱ X) (a : ℝ) :
+    ∃ (K₀ : ℝ) (L : ℝ → ℝ), 0 < K₀ ∧ (∀ ε, 1 ≤ L ε) ∧ HasMomentBounds μ ℱ X a 0 K₀ L := by
   obtain ⟨K₀, hK₀, hK₀'⟩ := h1.exists_condExp_sq_le hX
   have hL : ∀ ε : ℝ, ∃ L : ℝ, 1 ≤ L ∧ (0 < ε → ∀ t, ∀ᵐ ω ∂μ, (μ[tailSq X L t | ℱ t]) ω ≤ ε) := by
     intro ε
@@ -425,8 +428,21 @@ theorem exists_hasMomentBounds [IsProbabilityMeasure μ] (hX : Adapted ℱ X)
       exact ⟨L, hL1, fun _ ↦ hL⟩
     · exact ⟨1, le_rfl, fun h ↦ absurd h hε⟩
   choose L hL1 hL using hL
-  exact ⟨B, K₀, L, hB, hK₀, hL1, hX, hnonneg, h1.integrable_sq_increment hX, hK₀', hB',
+  refine ⟨K₀, L, hK₀, hL1, hX, hnonneg, h1.integrable_sq_increment hX, hK₀', fun t ↦ ?_,
     fun ε hε t ↦ hL ε hε t⟩
+  have h2 : 0 ≤ᵐ[μ] μ[fun ω ↦ increment X t ω ^ 2 | ℱ t] :=
+    condExp_nonneg (Eventually.of_forall fun ω ↦ sq_nonneg (increment X t ω))
+  filter_upwards [h2] with ω hω _ using hω
+
+/-- (H1) and (H2) provide the constants. -/
+theorem exists_hasMomentBounds [IsProbabilityMeasure μ] (hX : Adapted ℱ X)
+    (hnonneg : ∀ t ω, 0 ≤ X t ω) (h1 : HypothesisH1 μ ℱ X) (h2 : HypothesisH2 μ ℱ X a) :
+    ∃ (B K₀ : ℝ) (L : ℝ → ℝ), 0 < B ∧ 0 < K₀ ∧ (∀ ε, 1 ≤ L ε) ∧
+      HasMomentBounds μ ℱ X a B K₀ L := by
+  obtain ⟨B, hB, hB'⟩ := h2.exists_le_condExp_sq h1 hX
+  obtain ⟨K₀, L, hK₀, hL, hb⟩ := exists_hasMomentBounds_zero hX hnonneg h1 a
+  exact ⟨B, K₀, L, hB, hK₀, hL, hb.adapted, hb.nonneg, hb.integrable_sq, hb.condExp_sq_le, hB',
+    hb.condExp_tailSq_le⟩
 
 namespace HasMomentBounds
 
@@ -705,9 +721,9 @@ theorem firstAfter_eq_add {P : ℕ → Set Ω} {s : Ω → ℕ∞} {ω : Ω} (hs
 
 /-- A first time after `s` that is defined through the values of `X` is `s` plus the corresponding
 first index of the shifted process. -/
-theorem firstAfter_eq_add_shift (X : ℕ → Ω → ℝ) (p : Ω → ℝ → Prop) (s : Ω → ℕ∞) (ω : Ω) :
-    firstAfter (fun t ↦ {ω | p ω (X t ω)}) s ω =
-      s ω + firstAfter (fun k ↦ {ω | p ω (shift X s k ω)}) (fun _ ↦ 0) ω := by
+theorem firstAfter_eq_add_shift (X : ℕ → Ω → ℝ) (p : Ω → ℕ → ℝ → Prop) (s : Ω → ℕ∞) (ω : Ω) :
+    firstAfter (fun t ↦ {ω | p ω t (X t ω)}) s ω =
+      s ω + firstAfter (fun k ↦ {ω | p ω ((s ω).toNat + k) (shift X s k ω)}) (fun _ ↦ 0) ω := by
   cases hn : s ω with
   | top => rw [firstAfter_of_eq_top hn, top_add]
   | coe n =>

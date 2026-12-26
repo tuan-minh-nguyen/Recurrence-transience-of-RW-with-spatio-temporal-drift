@@ -37,12 +37,12 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} {ℱ : Filtrat
 
 theorem launchTime_eq_add (X : ℕ → Ω → ℝ) (a h : ℝ) (s : Ω → ℕ∞) (ω : Ω) :
     launchTime X a h s ω = s ω + launchIndex (shift X s) a h ω :=
-  firstAfter_eq_add_shift X (fun _ y ↦ y ≤ a ∨ a + h ≤ y) s ω
+  firstAfter_eq_add_shift X (fun _ _ y ↦ y ≤ a ∨ a + h ≤ y) s ω
 
 theorem growthTime_eq_add (X : ℕ → Ω → ℝ) (a h : ℝ) (N : Ω → ℝ) (s : Ω → ℕ∞) (ω : Ω) :
     growthTime X a h N s ω =
       launchTime X a h s ω + growthIndex (shift X (launchTime X a h s)) a N ω :=
-  firstAfter_eq_add_shift X (fun ω y ↦ y ≤ a ∨ N ω < y) (launchTime X a h s) ω
+  firstAfter_eq_add_shift X (fun ω _ y ↦ y ≤ a ∨ N ω < y) (launchTime X a h s) ω
 
 theorem isStoppingTime_launchTime (hX : Adapted ℱ X) (a h : ℝ) (hs : IsStoppingTime ℱ s) :
     IsStoppingTime ℱ (launchTime X a h s) :=
