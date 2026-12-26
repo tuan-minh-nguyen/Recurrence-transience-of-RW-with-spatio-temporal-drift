@@ -8,3 +8,10 @@ public import SpatioTemporalDrift.Recurrence.Barrier
 public import SpatioTemporalDrift.Recurrence.IntervalExit
 public import SpatioTemporalDrift.Recurrence.MainTheorem
 public import SpatioTemporalDrift.Recurrence.Return
+public import SpatioTemporalDrift.Transience.Escape
+public import SpatioTemporalDrift.Transience.EscapeFunction
+public import SpatioTemporalDrift.Transience.Growth
+public import SpatioTemporalDrift.Transience.MainTheorem
+public import SpatioTemporalDrift.Transience.Occupation
+public import SpatioTemporalDrift.Transience.PowerEstimate
+public import SpatioTemporalDrift.Transience.Sojourn
