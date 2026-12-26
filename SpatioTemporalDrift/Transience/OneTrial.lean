@@ -72,7 +72,7 @@ theorem upwardDrift_shift [IsProbabilityMeasure μ]
     (hb : HasMomentBounds μ ℱ X a B K₀ L) (ha : 0 < a) (hB : 0 < B) (hB1 : B ≤ 1)
     (hL : ∀ ε, 1 ≤ L ε) {t₀ : ℕ}
     (hdrift : ∀ t : ℕ, t₀ ≤ t → ∀ᵐ ω ∂μ, a ≤ X t ω → 0 ≤ (μ[increment X t | ℱ t]) ω)
-    (hs : IsStoppingTime ℱ s) (hst₀ : ∀ ω, (t₀ : ℕ∞) ≤ s ω) :
+    (hs : IsStoppingTime ℱ s) (hst₀ : ∀ᵐ ω ∂μ, (t₀ : ℕ∞) ≤ s ω) :
     UpwardDrift μ (shiftFiltration hs) (shift X s) a B K₀ L := by
   refine ⟨hb.shift ha hs, ha, hB, hB1, hL, fun k ↦ ?_⟩
   have h1 : ∀ᵐ ω ∂μ, ∀ t : ℕ, t₀ ≤ t → a ≤ X t ω → 0 ≤ (μ[increment X t | ℱ t]) ω := by
@@ -80,13 +80,12 @@ theorem upwardDrift_shift [IsProbabilityMeasure μ]
     by_cases ht : t₀ ≤ t
     · filter_upwards [hdrift t ht] with ω hω _ using hω
     · exact Eventually.of_forall fun ω h ↦ absurd h ht
-  filter_upwards [hb.condExp_increment_shift hs k, h1] with ω hω1 hω2 hωa
+  filter_upwards [hb.condExp_increment_shift hs k, h1, hst₀] with ω hω1 hω2 h2 hωa
   rw [hω1]
   cases hn : s ω with
   | top => rw [shift_of_eq_top _ hn]
   | coe n =>
     rw [shift_of_eq _ hn] at hωa ⊢
-    have h2 := hst₀ ω
     rw [hn] at h2
     exact hω2 _ ((by exact_mod_cast h2 : t₀ ≤ n).trans (Nat.le_add_right n k)) hωa
 
@@ -115,7 +114,7 @@ structure TrialHypotheses (μ : Measure Ω) (ℱ : Filtration ℕ m0) (X : ℕ �
   B_le_one : B ≤ 1
   one_le_L : ∀ ε, 1 ≤ L ε
   drift : ∀ t : ℕ, t₀ ≤ t → ∀ᵐ ω ∂μ, a ≤ X t ω → 0 ≤ (μ[increment X t | ℱ t]) ω
-  le_s : ∀ ω, (t₀ : ℕ∞) ≤ s ω
+  le_s : ∀ᵐ ω ∂μ, (t₀ : ℕ∞) ≤ s ω
   measurable_N : Measurable[hs.measurableSpace] N
   measurableSet : MeasurableSet[hs.measurableSpace] A
   lt_valueAt : ∀ ω ∈ A, a < valueAt X s ω
@@ -154,7 +153,7 @@ theorem second_stage (hp : 0 < h) (hh1 : h ≤ 1 / 4)
   have hsl : hs.measurableSpace ≤ hl.measurableSpace :=
     hs.measurableSpace_mono hl fun ω ↦ le_firstAfter
   have hu := upwardDrift_shift H.bounds ha hB H.B_le_one H.one_le_L H.drift hl
-    fun ω ↦ (H.le_s ω).trans le_firstAfter
+    (H.le_s.mono fun ω hω ↦ hω.trans le_firstAfter)
   have hXl := measurable_valueAt hl H.bounds.adapted
   have hNl : Measurable[hl.measurableSpace] N := H.measurable_N.mono hsl le_rfl
   have hNl0 : Measurable[shiftFiltration hl 0] N := by rwa [shiftFiltration_zero]
@@ -450,10 +449,11 @@ end TrialHypotheses
 end Trial
 
 /-- **Lemma 3.1 on an event.** Suppose that (H1), (H2) and (2) hold. There are deterministic
-constants `N₀`, `c > 0` and `C` such that the following holds for every stopping time `s ≥ t₀`,
-every `ℱ_s`-measurable `N` and every event `A ∈ ℱ_s` with `X_s > a` and `N ≥ N₀` almost surely on
-`A`. (On `{X_s > a}` the time `s` is finite, by the convention `X_∞ = 0`.) There are a stopping time
-`τ ≥ s`, with `τ = s` outside `A`, and an event `G ∈ ℱ_τ`, `G ⊆ A`, such that almost surely on `A`
+constants `N₀`, `c > 0` and `C` such that the following holds for every stopping time `s` with
+`s ≥ t₀` almost surely, every `ℱ_s`-measurable `N` and every event `A ∈ ℱ_s` with `X_s > a` and
+`N ≥ N₀` almost surely on `A`. (On `{X_s > a}` the time `s` is finite, by the convention `X_∞ = 0`.)
+There are a stopping time `τ ≥ s`, with `τ = s` outside `A`, and an event `G ∈ ℱ_τ`, `G ⊆ A`, such
+that almost surely on `A`
 
 * `τ < ∞` and `X_t > a` for `s ≤ t < τ`, see (23);
 * `G ⊆ {X_τ > N}` and `Gᶜ ⊆ {X_τ ≤ a}`, see (24);
@@ -465,7 +465,7 @@ theorem exists_one_trial_on [IsProbabilityMeasure μ] (hX : Adapted ℱ X)
     (hdrift : ∀ t : ℕ, t₀ ≤ t → ∀ᵐ ω ∂μ, a ≤ X t ω →
       ρ * (X t ω ^ α / (t : ℝ) ^ β) ≤ (μ[increment X t | ℱ t]) ω) :
     ∃ N₀ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (s : Ω → ℕ∞) (hs : IsStoppingTime ℱ s) (N : Ω → ℝ) (A : Set Ω),
-      (∀ ω, (t₀ : ℕ∞) ≤ s ω) → Measurable[hs.measurableSpace] N →
+      (∀ᵐ ω ∂μ, (t₀ : ℕ∞) ≤ s ω) → Measurable[hs.measurableSpace] N →
       MeasurableSet[hs.measurableSpace] A →
       (∀ᵐ ω ∂μ, ω ∈ A → a < valueAt X s ω ∧ N₀ ≤ N ω) →
       ∃ (τ : Ω → ℕ∞) (hτ : IsStoppingTime ℱ τ) (G : Set Ω),
@@ -567,9 +567,9 @@ theorem exists_one_trial_on [IsProbabilityMeasure μ] (hX : Adapted ℱ X)
     linarith
 
 /-- **Lemma 3.1.** Suppose that (H1), (H2) and (2) hold. There are deterministic constants `N₀`,
-`c > 0` and `C` such that the following holds. Let `s ≥ t₀` be an almost surely finite stopping time
-with `X_s > a`, and let `N ≥ N₀` be `ℱ_s`-measurable. Then there are an almost surely finite
-stopping time `τ ≥ s` and an event `G ∈ ℱ_τ` such that, almost surely,
+`c > 0` and `C` such that the following holds. Let `s` be a stopping time with `t₀ ≤ s < ∞` and
+`X_s > a` almost surely, and let `N` be `ℱ_s`-measurable with `N ≥ N₀` almost surely. Then there are
+an almost surely finite stopping time `τ ≥ s` and an event `G ∈ ℱ_τ` such that, almost surely,
 
 * `X_t > a` for every `s ≤ t < τ`;
 * `G ⊆ {X_τ > N}` and `Gᶜ ⊆ {X_τ ≤ a}`;
@@ -581,7 +581,7 @@ theorem exists_one_trial [IsProbabilityMeasure μ] (hX : Adapted ℱ X)
     (hdrift : ∀ t : ℕ, t₀ ≤ t → ∀ᵐ ω ∂μ, a ≤ X t ω →
       ρ * (X t ω ^ α / (t : ℝ) ^ β) ≤ (μ[increment X t | ℱ t]) ω) :
     ∃ N₀ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (s : Ω → ℕ∞) (hs : IsStoppingTime ℱ s) (N : Ω → ℝ),
-      (∀ᵐ ω ∂μ, s ω < ⊤) → (∀ ω, (t₀ : ℕ∞) ≤ s ω) → (∀ᵐ ω ∂μ, a < valueAt X s ω) →
+      (∀ᵐ ω ∂μ, s ω < ⊤) → (∀ᵐ ω ∂μ, (t₀ : ℕ∞) ≤ s ω) → (∀ᵐ ω ∂μ, a < valueAt X s ω) →
       Measurable[hs.measurableSpace] N → (∀ᵐ ω ∂μ, N₀ ≤ N ω) →
       ∃ (τ : Ω → ℕ∞) (hτ : IsStoppingTime ℱ τ) (G : Set Ω),
         (∀ᵐ ω ∂μ, τ ω < ⊤) ∧ (∀ ω, s ω ≤ τ ω) ∧ MeasurableSet[hτ.measurableSpace] G ∧

@@ -70,12 +70,12 @@ theorem exists_escapeData [IsProbabilityMeasure μ] (hX : Adapted ℱ X) (hnonne
     div_nonneg hβ.1 h1α.le, ?_, ht₀, fun s hs hst₀ ↦ ?_, fun s hs N A hst₀ hN hA hAN ↦ ?_⟩
   · rw [div_lt_iff₀ h1α]
     linarith [hβ.2]
-  · filter_upwards [hescape s hs hst₀] with ω hω
+  · filter_upwards [hescape s hs (Eventually.of_forall hst₀)] with ω hω
     rintro ⟨n, hn, hXn⟩
     refine hω ⟨n, hn, le_trans ?_ hXn⟩
     gcongr
     exact le_max_left _ _
-  · refine htrial s hs N A hst₀ hN hA ?_
+  · refine htrial s hs N A (Eventually.of_forall hst₀) hN hA ?_
     filter_upwards [hAN] with ω hω hωA
     exact ⟨(hω hωA).1, (le_max_right _ _).trans (hω hωA).2⟩
 

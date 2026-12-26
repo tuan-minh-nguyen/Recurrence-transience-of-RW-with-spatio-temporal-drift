@@ -188,7 +188,7 @@ theorem condExp_failure_stage_le [IsProbabilityMeasure μ] (hb : HasMomentBounds
     (hdrift : ∀ t : ℕ, t₀ ≤ t → ∀ᵐ ω ∂μ, a ≤ X t ω →
       ρ * (X t ω ^ α / (t : ℝ) ^ β) ≤ (μ[increment X t | ℱ t]) ω)
     (hκ : κ = ρ⁻¹ * 2 ^ (|α| + 2)) {S : Ω → ℕ∞} (hS : IsStoppingTime ℱ S)
-    (hSt₀ : ∀ ω, (t₀ : ℕ∞) ≤ S ω) {E : Set Ω} (hE : MeasurableSet[hS.measurableSpace] E)
+    (hSt₀ : ∀ᵐ ω ∂μ, (t₀ : ℕ∞) ≤ S ω) {E : Set Ω} (hE : MeasurableSet[hS.measurableSpace] E)
     (hE1 : ∀ ω ∈ E, 1 ≤ valueAt X S ω ∧ 2 * a ≤ valueAt X S ω) :
     ∀ᵐ ω ∂μ, ω ∈ E →
       (μ⟦{ω | valueAt X (stageEnd X α β κ S) ω < 2 * valueAt X S ω} | hS.measurableSpace⟧) ω ≤
@@ -220,14 +220,13 @@ theorem condExp_failure_stage_le [IsProbabilityMeasure μ] (hb : HasMomentBounds
       by_cases ht : t₀ ≤ t
       · filter_upwards [hdrift t ht] with ω hω _ using hω
       · exact Eventually.of_forall fun ω h ↦ absurd h ht
-    filter_upwards [hb.condExp_increment_shift hS ℓ, h2] with ω hω1 hω2 hωE hℓ
+    filter_upwards [hb.condExp_increment_shift hS ℓ, h2, hSt₀] with ω hω1 hω2 h7 hωE hℓ
     obtain ⟨h3, h4⟩ := hE1 ω hωE
     obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.1 (lt_top_of_valueAt_pos (by linarith :
       0 < valueAt X S ω)).ne
     have h5 := mem_of_lt_escapeIndex hℓ
     rw [shift_zero, shift_of_eq X hn.symm] at h5
     have h6 : t₀ ≤ n + ℓ := by
-      have h7 := hSt₀ ω
       rw [← hn] at h7
       exact (by exact_mod_cast h7 : t₀ ≤ n).trans (Nat.le_add_right n ℓ)
     have h8 : (0 : ℝ) < ((n + ℓ : ℕ) : ℝ) := by exact_mod_cast ht₀.trans h6
@@ -263,14 +262,15 @@ theorem condExp_failure_stage_le [IsProbabilityMeasure μ] (hb : HasMomentBounds
       _ ≤ _ := by gcongr
 
 /-- **Lemma 3.2.** Let `α ∈ (-1, 1)` and `0 ≤ β < (α + 1) / 2`, and suppose that (H1) and (2) hold.
-There is a deterministic constant `R` such that, for every stopping time `s ≥ t₀`, almost surely on
-`{s < ∞, X_s ≥ R (1 + s) ^ (β / (1 + α))}`, `ℙ(X_t → ∞ | ℱ_s) ≥ 1 / 2`. -/
+There is a deterministic constant `R` such that, for every stopping time `s` with `s ≥ t₀` almost
+surely, `ℙ(X_t → ∞ | ℱ_s) ≥ 1 / 2` almost surely on
+`{s < ∞, X_s ≥ R (1 + s) ^ (β / (1 + α))}`. -/
 theorem exists_escape [IsProbabilityMeasure μ] (hX : Adapted ℱ X) (hnonneg : ∀ t ω, 0 ≤ X t ω)
     (ha : 0 < a) (h1 : HypothesisH1 μ ℱ X) {α β ρ : ℝ} (hα : α ∈ Set.Ioo (-1) 1)
     (hβ : β ∈ Set.Ico 0 ((α + 1) / 2)) (hρ : 0 < ρ) {t₀ : ℕ} (ht₀ : 1 ≤ t₀)
     (hdrift : ∀ t : ℕ, t₀ ≤ t → ∀ᵐ ω ∂μ, a ≤ X t ω →
       ρ * (X t ω ^ α / (t : ℝ) ^ β) ≤ (μ[increment X t | ℱ t]) ω) :
-    ∃ R : ℝ, 1 ≤ R ∧ ∀ (s : Ω → ℕ∞) (hs : IsStoppingTime ℱ s), (∀ ω, (t₀ : ℕ∞) ≤ s ω) →
+    ∃ R : ℝ, 1 ≤ R ∧ ∀ (s : Ω → ℕ∞) (hs : IsStoppingTime ℱ s), (∀ᵐ ω ∂μ, (t₀ : ℕ∞) ≤ s ω) →
       ∀ᵐ ω ∂μ, (∃ n : ℕ, s ω = n ∧ R * (1 + (n : ℝ)) ^ (β / (1 + α)) ≤ X n ω) →
         1 / 2 ≤ (μ⟦{ω | Tendsto (fun t ↦ X t ω) atTop atTop} | hs.measurableSpace⟧) ω := by
   obtain ⟨hβ0, hβ1'⟩ := hβ
@@ -313,7 +313,7 @@ theorem exists_escape [IsProbabilityMeasure μ] (hX : Adapted ℱ X) (hnonneg : 
       (hS k).measurableSpace⟧) ω ≤ C * (2 ^ k * R) ^ (-ε) := by
     intro k
     have h2 := condExp_failure_stage_le hb ha hβ0 hβ1 hρ ht₀ hdrift hκ (hS k)
-      (fun ω ↦ (hst₀ ω).trans (le_stageTime k ω)) (hSE k)
+      (hst₀.mono fun ω hω ↦ hω.trans (le_stageTime k ω)) (hSE k)
       (fun ω hω ↦ ⟨hR1.trans (hlevel k ω hω), hRa.trans (hlevel k ω hω)⟩)
     have hGm : MeasurableSet {ω | valueAt X (stageEnd X α β κ (stageTime X α β κ s E k)) ω <
         2 * valueAt X (stageTime X α β κ s E k) ω} := by
