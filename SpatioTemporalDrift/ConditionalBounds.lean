@@ -14,6 +14,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
   expectations;
 * `add_mul_condExp_sum_le`: if `W_k + κ 𝟙_{S_k} ≤ 𝔼(W_{k+1} | 𝒢_k)` for every `k`, then
   `W_0 + κ 𝔼(∑_{k < n} 𝟙_{S_k} | 𝒢_0) ≤ 𝔼(W_n | 𝒢_0)`;
+* `condExp_sum_indicator_le`: a bound for the conditional mean of `∑_{k < n} 𝟙_{S_k} f_k`;
 * `ae_frequently_of_le_condExp`: repeated trials;
 * `condLExp_natCast_le` and `ae_lt_top_of_condLExp_lt_top`: conditional means of random times. -/
 
@@ -141,6 +142,45 @@ theorem add_mul_condExp_sum_le [IsFiniteMeasure μ] {𝒢 : Filtration ℕ m0} {
     rw [Pi.add_apply, mul_add]
     linarith
 
+/-- If `𝔼(f_k | 𝒢_k) ≤ ε` for every `k` and `S_k ∈ 𝒢_k`, then
+`𝔼(∑_{k < n} 𝟙_{S_k} f_k | 𝒢_0) ≤ ε 𝔼(∑_{k < n} 𝟙_{S_k} | 𝒢_0)`. -/
+theorem condExp_sum_indicator_le [IsFiniteMeasure μ] {𝒢 : Filtration ℕ m0} {S : ℕ → Set Ω}
+    (hS : ∀ k, MeasurableSet[𝒢 k] (S k)) {f : ℕ → Ω → ℝ} (hf : ∀ k, Integrable (f k) μ) {ε : ℝ}
+    (h : ∀ k, ∀ᵐ ω ∂μ, (μ[f k | 𝒢 k]) ω ≤ ε) (n : ℕ) :
+    ∀ᵐ ω ∂μ, (μ[fun ω ↦ ∑ k ∈ Finset.range n, (S k).indicator (f k) ω | 𝒢 0]) ω ≤
+      ε * (μ[fun ω ↦ ∑ k ∈ Finset.range n, (S k).indicator (fun _ ↦ (1 : ℝ)) ω | 𝒢 0]) ω := by
+  have h1i : ∀ k, Integrable ((S k).indicator fun _ ↦ (1 : ℝ)) μ := fun k ↦
+    (integrable_const _).indicator (𝒢.le k _ (hS k))
+  have hfi : ∀ k, Integrable ((S k).indicator (f k)) μ := fun k ↦
+    (hf k).indicator (𝒢.le k _ (hS k))
+  -- each term is estimated by conditioning on `𝒢_k`
+  have h1 : ∀ k, ∀ᵐ ω ∂μ, (μ[(S k).indicator (f k) | 𝒢 0]) ω ≤
+      ε * (μ[(S k).indicator (fun _ ↦ (1 : ℝ)) | 𝒢 0]) ω := by
+    intro k
+    have h2 : μ[(S k).indicator (f k) | 𝒢 k] ≤ᵐ[μ]
+        fun ω ↦ ε * (S k).indicator (fun _ ↦ (1 : ℝ)) ω := by
+      filter_upwards [h k, condExp_indicator (hf k) (hS k)] with ω hω hω2
+      rw [hω2]
+      by_cases hωS : ω ∈ S k <;> simp [hωS, hω]
+    have h3 := condExp_condExp_of_le (μ := μ) (f := (S k).indicator (f k))
+      (𝒢.mono (Nat.zero_le k)) (𝒢.le k)
+    have h4 := condExp_mono (m := 𝒢 0) integrable_condExp ((h1i k).const_mul ε) h2
+    have h5 := condExp_smul (μ := μ) ε ((S k).indicator fun _ ↦ (1 : ℝ)) (𝒢 0)
+    filter_upwards [h3, h4, h5] with ω hω3 hω4 hω5
+    rw [← hω3]
+    exact hω4.trans_eq hω5
+  have hsum : ∀ g : ℕ → Ω → ℝ, (fun ω ↦ ∑ k ∈ Finset.range n, (S k).indicator (g k) ω) =
+      ∑ k ∈ Finset.range n, (S k).indicator (g k) := by
+    intro g
+    ext ω
+    simp
+  have h2 := condExp_finsetSum (s := Finset.range n) (fun k _ ↦ hfi k) (𝒢 0)
+  have h3 := condExp_finsetSum (s := Finset.range n) (fun k _ ↦ h1i k) (𝒢 0)
+  rw [hsum f, hsum fun _ _ ↦ 1]
+  filter_upwards [ae_all_iff.2 h1, h2, h3] with ω hω1 hω2 hω3
+  rw [hω2, hω3, Finset.sum_apply, Finset.sum_apply, Finset.mul_sum]
+  exact Finset.sum_le_sum fun k _ ↦ hω1 k
+
 /-! ### Repeated trials -/
 
 /-- If `ℙ(H | m) ≥ ν`, then `ℙ(B ∩ Hᶜ) ≤ (1 - ν) ℙ(B)` for every `B ∈ m`. -/
@@ -228,6 +268,27 @@ theorem sum_indicator_lt_eq (τ : Ω → ℕ∞) (n : ℕ) (ω : Ω) :
       have h3 : ω ∉ {ω | (n : ℕ∞) < τ ω} := h
       rw [min_eq_right h1, min_eq_right h2, Set.indicator_of_notMem h3, add_zero]
 
+/-- `n ∧ (σ + τ) ≤ n ∧ σ + n ∧ τ`. -/
+theorem sum_indicator_lt_add_le (σ τ ρ : Ω → ℕ∞) {ω : Ω} (h : ρ ω = σ ω + τ ω) (n : ℕ) :
+    ∑ k ∈ Finset.range n, {ω | (k : ℕ∞) < ρ ω}.indicator (fun _ ↦ (1 : ℝ)) ω ≤
+      ∑ k ∈ Finset.range n, {ω | (k : ℕ∞) < σ ω}.indicator (fun _ ↦ (1 : ℝ)) ω +
+        ∑ k ∈ Finset.range n, {ω | (k : ℕ∞) < τ ω}.indicator (fun _ ↦ (1 : ℝ)) ω := by
+  rw [sum_indicator_lt_eq, sum_indicator_lt_eq, sum_indicator_lt_eq, h]
+  cases hσ : σ ω with
+  | top => simp
+  | coe i =>
+    cases hτ : τ ω with
+    | top => simp
+    | coe j =>
+      have h1 : ((i : ℕ∞) + (j : ℕ∞)) = ((i + j : ℕ) : ℕ∞) := by push_cast; rfl
+      have h2 : ∀ u v : ℕ, (min (u : ℕ∞) (v : ℕ∞)).toNat = min u v := by
+        intro u v
+        have h3 : min (u : ℕ∞) (v : ℕ∞) = ((min u v : ℕ) : ℕ∞) := rfl
+        rw [h3, ENat.toNat_natCast]
+      rw [h1, h2, h2, h2]
+      have h3 : min n (i + j) ≤ min n i + min n j := by omega
+      exact_mod_cast h3
+
 /-- `τ = ∑_k 𝟙{k < τ}` in `[0, ∞]`. -/
 theorem natCast_eq_tsum_indicator (τ : Ω → ℕ∞) :
     (fun ω ↦ (τ ω : ℝ≥0∞)) = ∑' k : ℕ, fun ω ↦
@@ -293,6 +354,37 @@ theorem condLExp_natCast_le [IsFiniteMeasure μ] {τ : Ω → ℕ∞}
   simp_rw [hω2]
   rw [← ENNReal.ofReal_sum_of_nonneg fun k _ ↦ hω6 k, ← hω3 n]
   exact ENNReal.ofReal_le_ofReal (hω n hωS)
+
+/-- `[0, ∞]`-valued conditional expectations given `m` of functions that agree on an event `S ∈ m`
+agree almost surely on `S`. -/
+theorem condLExp_congr_on [IsFiniteMeasure μ] (hm : m ≤ m0) {S : Set Ω} (hS : MeasurableSet[m] S)
+    {f g : Ω → ℝ≥0∞} (h : ∀ ω ∈ S, f ω = g ω) :
+    ∀ᵐ ω ∂μ, ω ∈ S → (μ⁻[f | m]) ω = (μ⁻[g | m]) ω := by
+  classical
+  have hY : Measurable[m] (S.piecewise (μ⁻[f | m]) (μ⁻[g | m])) :=
+    Measurable.piecewise hS (measurable_condLExp m μ f) (measurable_condLExp m μ g)
+  have h1 : S.piecewise (μ⁻[f | m]) (μ⁻[g | m]) =ᵐ[μ] μ⁻[g | m] := by
+    refine ae_eq_condLExp hm μ g hY fun B hB ↦ ?_
+    have hBm := hm B hB
+    have hSm := hm S hS
+    have h2 : ∀ F : Ω → ℝ≥0∞, ∫⁻ ω in B, F ω ∂μ =
+        ∫⁻ ω in B ∩ S, F ω ∂μ + ∫⁻ ω in B \ S, F ω ∂μ := fun F ↦
+      (lintegral_inter_add_sdiff F B hSm).symm
+    rw [h2, h2 g]
+    congr 1
+    · calc ∫⁻ ω in B ∩ S, S.piecewise (μ⁻[f | m]) (μ⁻[g | m]) ω ∂μ
+          = ∫⁻ ω in B ∩ S, (μ⁻[f | m]) ω ∂μ :=
+            setLIntegral_congr_fun (hBm.inter hSm) fun ω hω ↦ Set.piecewise_eq_of_mem _ _ _ hω.2
+        _ = ∫⁻ ω in B ∩ S, f ω ∂μ := setLIntegral_condLExp hm μ f (hB.inter hS)
+        _ = ∫⁻ ω in B ∩ S, g ω ∂μ :=
+            setLIntegral_congr_fun (hBm.inter hSm) fun ω hω ↦ h ω hω.2
+    · calc ∫⁻ ω in B \ S, S.piecewise (μ⁻[f | m]) (μ⁻[g | m]) ω ∂μ
+          = ∫⁻ ω in B \ S, (μ⁻[g | m]) ω ∂μ :=
+            setLIntegral_congr_fun (hBm.diff hSm) fun ω hω ↦
+              Set.piecewise_eq_of_notMem _ _ _ hω.2
+        _ = ∫⁻ ω in B \ S, g ω ∂μ := setLIntegral_condLExp hm μ g (hB.diff hS)
+  filter_upwards [h1] with ω hω hωS
+  rwa [Set.piecewise_eq_of_mem _ _ _ hωS] at hω
 
 /-- A random time with a finite conditional mean is almost surely finite. -/
 theorem ae_lt_top_of_condLExp_lt_top [IsFiniteMeasure μ] (hm : m ≤ m0) {τ : Ω → ℕ∞}

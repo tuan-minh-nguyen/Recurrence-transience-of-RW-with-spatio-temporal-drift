@@ -128,6 +128,64 @@ theorem condExp_le_of_le_linear [IsFiniteMeasure μ] (hm : m ≤ m0) {S : Set Ω
   refine hω5.trans ((le_of_eq hω3).trans ?_)
   simpa [hωS] using hω2 hωS
 
+/-- Monotonicity of the conditional expectation on an event `S ∈ m`. -/
+theorem condExp_mono_on [IsFiniteMeasure μ] {S : Set Ω} (hm : m ≤ m0) (hS : MeasurableSet[m] S)
+    {f g : Ω → ℝ} (hf : Integrable f μ) (hg : Integrable g μ)
+    (h : ∀ᵐ ω ∂μ, ω ∈ S → f ω ≤ g ω) : ∀ᵐ ω ∂μ, ω ∈ S → (μ[f | m]) ω ≤ (μ[g | m]) ω := by
+  have h1 : S.indicator f ≤ᵐ[μ] S.indicator g := by
+    filter_upwards [h] with ω hω
+    by_cases hωS : ω ∈ S
+    · simpa [hωS] using hω hωS
+    · simp [hωS]
+  have h2 := condExp_mono (m := m) (hf.indicator (hm S hS)) (hg.indicator (hm S hS)) h1
+  filter_upwards [h2, condExp_indicator hf hS, condExp_indicator hg hS] with ω hω2 hω3 hω4 hω
+  rwa [hω3, hω4, Set.indicator_of_mem hω, Set.indicator_of_mem hω] at hω2
+
+/-- Taking conditional expectations given `m` in a linear inequality that holds on an event `S ∈ m`
+and whose coefficients are `m`-measurable and bounded on `S`. -/
+theorem condExp_le_linear₃ [IsFiniteMeasure μ] (hm : m ≤ m0) {S : Set Ω} (hS : MeasurableSet[m] S)
+    {f u p₁ D₁ p₂ D₂ p₃ D₃ : Ω → ℝ} {M : ℝ} (hu : Measurable[m] u) (hp₁ : Measurable[m] p₁)
+    (hp₂ : Measurable[m] p₂) (hp₃ : Measurable[m] p₃) (huM : ∀ ω ∈ S, |u ω| ≤ M)
+    (hM₁ : ∀ ω ∈ S, |p₁ ω| ≤ M) (hM₂ : ∀ ω ∈ S, |p₂ ω| ≤ M) (hM₃ : ∀ ω ∈ S, |p₃ ω| ≤ M)
+    (hf : Integrable f μ) (hD₁ : Integrable D₁ μ) (hD₂ : Integrable D₂ μ) (hD₃ : Integrable D₃ μ)
+    (h : ∀ᵐ ω ∂μ, ω ∈ S → f ω ≤ u ω + p₁ ω * D₁ ω + p₂ ω * D₂ ω + p₃ ω * D₃ ω) :
+    ∀ᵐ ω ∂μ, ω ∈ S → (μ[f | m]) ω ≤ u ω + p₁ ω * (μ[D₁ | m]) ω + p₂ ω * (μ[D₂ | m]) ω +
+      p₃ ω * (μ[D₃ | m]) ω := by
+  -- the coefficients, set to zero outside `S`, are bounded
+  have hbd : ∀ {p : Ω → ℝ}, (∀ ω ∈ S, |p ω| ≤ M) → ∀ ω, ‖S.indicator p ω‖ ≤ |M| := by
+    intro p hpM ω
+    by_cases hω : ω ∈ S
+    · rw [Set.indicator_of_mem hω]
+      exact (hpM ω hω).trans (le_abs_self M)
+    · simp [hω]
+  have hsm : ∀ {p : Ω → ℝ}, Measurable[m] p → StronglyMeasurable[m] (S.indicator p) :=
+    fun hp ↦ (hp.indicator hS).stronglyMeasurable
+  have hint : ∀ {p D : Ω → ℝ}, Measurable[m] p → (∀ ω ∈ S, |p ω| ≤ M) → Integrable D μ →
+      Integrable (S.indicator p * D) μ := by
+    intro p D hp hpM hD
+    exact hD.bdd_mul ((hsm hp).mono hm).aestronglyMeasurable (Eventually.of_forall (hbd hpM))
+  have hpull : ∀ {p D : Ω → ℝ}, Measurable[m] p → (∀ ω ∈ S, |p ω| ≤ M) → Integrable D μ →
+      μ[S.indicator p * D | m] =ᵐ[μ] S.indicator p * μ[D | m] := fun hp hpM hD ↦
+    condExp_mul_of_stronglyMeasurable_left (hsm hp) (hint hp hpM hD) hD
+  have hui : Integrable (S.indicator u) μ :=
+    (integrable_const |M|).mono' ((hsm hu).mono hm).aestronglyMeasurable
+      (Eventually.of_forall (hbd huM))
+  have h1 := condExp_mono_on (m := m) hm hS hf
+    (((hui.add (hint hp₁ hM₁ hD₁)).add (hint hp₂ hM₂ hD₂)).add (hint hp₃ hM₃ hD₃)) (by
+      filter_upwards [h] with ω hω hωS
+      simpa [hωS] using hω hωS)
+  have h2 := condExp_add ((hui.add (hint hp₁ hM₁ hD₁)).add (hint hp₂ hM₂ hD₂))
+    (hint hp₃ hM₃ hD₃) m
+  have h3 := condExp_add (hui.add (hint hp₁ hM₁ hD₁)) (hint hp₂ hM₂ hD₂) m
+  have h4 := condExp_add hui (hint hp₁ hM₁ hD₁) m
+  have h5 : μ[S.indicator u | m] = S.indicator u :=
+    condExp_of_stronglyMeasurable hm (hsm hu) hui
+  filter_upwards [h1, h2, h3, h4, hpull hp₁ hM₁ hD₁, hpull hp₂ hM₂ hD₂, hpull hp₃ hM₃ hD₃]
+    with ω hω1 hω2 hω3 hω4 hω5 hω6 hω7 hωS
+  have h6 := hω1 hωS
+  rw [hω2, Pi.add_apply, hω3, Pi.add_apply, hω4, Pi.add_apply, hω5, hω6, hω7, h5] at h6
+  simpa [hωS] using h6
+
 /-- If `ν μ(B) ≤ μ(B ∩ E)` for every `m`-measurable `B ⊆ G`, then the conditional probability of `E`
 given `m` is at least `ν` almost surely on `G`. -/
 theorem le_condExp_indicator [IsFiniteMeasure μ] (hm : m ≤ m0) {E G : Set Ω}

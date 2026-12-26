@@ -10,8 +10,8 @@ is the conditional expectation given `ℱ_t` of the quantity at time `t`, evalua
 (`condExp_shift`). Consequently all conditional moment bounds of the original process hold for the
 shifted one with the same constants (`HasMomentBounds.shift`).
 
-The times are `ℕ∞`-valued. For `s ω = ∞` the value `X_s` is given the irrelevant value `X_0`; all
-stopping times at which the process is evaluated are almost surely finite. -/
+The times are `ℕ∞`-valued. On `{s = ∞}` we use the convention `X_{s+k} = 0`; since `a > 0`, the
+hypotheses of the paper, which concern the event `{X_t ≥ a}`, are then void on `{s = ∞}`. -/
 
 @[expose] public section
 
@@ -26,24 +26,70 @@ section Basic
 
 variable {s : Ω → ℕ∞}
 
-/-- `Y_{s+k}`, the family `Y` evaluated `k` steps after the random time `s`. -/
-def shift {E : Type*} (Y : ℕ → Ω → E) (s : Ω → ℕ∞) (k : ℕ) (ω : Ω) : E :=
-  Y ((s ω).toNat + k) ω
+/-- `Y_{s+k}`, the family `Y` evaluated `k` steps after the random time `s`. By convention it is
+`0` on `{s = ∞}`. -/
+def shift (Y : ℕ → Ω → ℝ) (s : Ω → ℕ∞) (k : ℕ) (ω : Ω) : ℝ :=
+  if s ω = ⊤ then 0 else Y ((s ω).toNat + k) ω
 
-theorem shift_of_eq {E : Type*} (Y : ℕ → Ω → E) {ω : Ω} {n : ℕ} (h : s ω = n) (k : ℕ) :
+theorem shift_of_eq (Y : ℕ → Ω → ℝ) {ω : Ω} {n : ℕ} (h : s ω = n) (k : ℕ) :
     shift Y s k ω = Y (n + k) ω := by
   simp [shift, h]
 
-/-- The value `X_s` at a random time `s`. (On `{s = ∞}` it has the irrelevant value `X_0`.) -/
-def valueAt {E : Type*} (Y : ℕ → Ω → E) (s : Ω → ℕ∞) (ω : Ω) : E :=
-  Y (s ω).toNat ω
+theorem shift_of_eq_top (Y : ℕ → Ω → ℝ) {ω : Ω} (h : s ω = ⊤) (k : ℕ) : shift Y s k ω = 0 := by
+  simp [shift, h]
 
-theorem valueAt_of_eq {E : Type*} (Y : ℕ → Ω → E) {ω : Ω} {n : ℕ} (h : s ω = n) :
+/-- The value `X_s` at a random time `s`. By convention it is `0` on `{s = ∞}`. -/
+def valueAt (Y : ℕ → Ω → ℝ) (s : Ω → ℕ∞) (ω : Ω) : ℝ :=
+  if s ω = ⊤ then 0 else Y (s ω).toNat ω
+
+theorem valueAt_of_eq (Y : ℕ → Ω → ℝ) {ω : Ω} {n : ℕ} (h : s ω = n) :
     valueAt Y s ω = Y n ω := by
   simp [valueAt, h]
 
-theorem shift_zero {E : Type*} (Y : ℕ → Ω → E) (s : Ω → ℕ∞) : shift Y s 0 = valueAt Y s :=
+theorem valueAt_of_eq_top (Y : ℕ → Ω → ℝ) {ω : Ω} (h : s ω = ⊤) : valueAt Y s ω = 0 := by
+  simp [valueAt, h]
+
+theorem valueAt_congr (Y : ℕ → Ω → ℝ) {σ : Ω → ℕ∞} {ω : Ω} (h : s ω = σ ω) :
+    valueAt Y s ω = valueAt Y σ ω := by
+  simp only [valueAt, h]
+
+theorem valueAt_nonneg {Y : ℕ → Ω → ℝ} (h : ∀ t ω, 0 ≤ Y t ω) (s : Ω → ℕ∞) (ω : Ω) :
+    0 ≤ valueAt Y s ω := by
+  unfold valueAt
+  split_ifs
+  · exact le_rfl
+  · exact h _ _
+
+theorem shift_zero (Y : ℕ → Ω → ℝ) (s : Ω → ℕ∞) : shift Y s 0 = valueAt Y s :=
   rfl
+
+/-- The value of the shifted process at a random time. -/
+theorem valueAt_shift (Y : ℕ → Ω → ℝ) (s σ : Ω → ℕ∞) (ω : Ω) :
+    valueAt (shift Y s) σ ω = valueAt Y (fun ω ↦ s ω + σ ω) ω := by
+  cases hs : s ω with
+  | top =>
+    have h1 : s ω + σ ω = ⊤ := by rw [hs, top_add]
+    rw [valueAt_of_eq_top Y (s := fun ω ↦ s ω + σ ω) h1]
+    cases hσ : σ ω with
+    | top => exact valueAt_of_eq_top _ hσ
+    | coe k => rw [valueAt_of_eq _ hσ, shift_of_eq_top Y hs]
+  | coe n =>
+    cases hσ : σ ω with
+    | top =>
+      have h1 : s ω + σ ω = ⊤ := by rw [hσ, add_top]
+      rw [valueAt_of_eq_top Y (s := fun ω ↦ s ω + σ ω) h1, valueAt_of_eq_top _ hσ]
+    | coe k =>
+      have h1 : s ω + σ ω = ((n + k : ℕ) : ℕ∞) := by
+        rw [hs, hσ]
+        push_cast
+        rfl
+      rw [valueAt_of_eq Y (s := fun ω ↦ s ω + σ ω) h1, valueAt_of_eq _ hσ, shift_of_eq Y hs]
+
+/-- If `X_s > 0`, then `s` is finite. -/
+theorem lt_top_of_valueAt_pos {Y : ℕ → Ω → ℝ} {ω : Ω} (h : 0 < valueAt Y s ω) : s ω < ⊤ := by
+  by_contra hne
+  rw [valueAt_of_eq_top Y (not_lt_top_iff.1 hne)] at h
+  exact lt_irrefl _ h
 
 theorem measurable_of_isStoppingTime (hs : IsStoppingTime ℱ s) : Measurable s := by
   refine measurable_to_countable' fun n ↦ ?_
@@ -59,6 +105,11 @@ theorem measurable_of_isStoppingTime (hs : IsStoppingTime ℱ s) : Measurable s 
     rw [h2]
     exact (MeasurableSet.iUnion h1).compl
   | coe n => exact h1 n
+
+theorem measurable_sub_of_isStoppingTime {σ : Ω → ℕ∞} (hσ : IsStoppingTime ℱ σ)
+    (hs : IsStoppingTime ℱ s) : Measurable fun ω ↦ σ ω - s ω :=
+  (measurable_of_countable fun p : ℕ∞ × ℕ∞ ↦ p.1 - p.2).comp
+    ((measurable_of_isStoppingTime hσ).prodMk (measurable_of_isStoppingTime hs))
 
 theorem measurableSet_lt_top (hs : IsStoppingTime ℱ s) : MeasurableSet {ω | s ω < ⊤} :=
   measurable_of_isStoppingTime hs (MeasurableSet.of_discrete (s := Set.Iio ⊤))
@@ -153,9 +204,16 @@ theorem isStoppingTime_piecewise {σ τ : Ω → ℕ∞} {A : Set Ω} [Decidable
   rw [h1]
   exact ((hA.2 n).inter (hσ n)).union ((hA.compl.2 n).inter (hτ n))
 
-theorem shift_preimage_eq {E : Type*} (Y : ℕ → Ω → E) (s : Ω → ℕ∞) (k : ℕ) (B : Set E) :
+theorem setOf_eq_top (s : Ω → ℕ∞) :
+    {ω | s ω = ⊤} = (⋃ n : ℕ, {ω | s ω = (n : ℕ∞)})ᶜ := by
+  ext ω
+  cases h : s ω with
+  | top => simp [h]
+  | coe n => simp [h]
+
+theorem shift_preimage_eq (Y : ℕ → Ω → ℝ) (s : Ω → ℕ∞) (k : ℕ) (B : Set ℝ) :
     shift Y s k ⁻¹' B = (⋃ n : ℕ, {ω | s ω = (n : ℕ∞)} ∩ Y (n + k) ⁻¹' B) ∪
-      ({ω | s ω = ⊤} ∩ Y k ⁻¹' B) := by
+      ({ω | s ω = ⊤} ∩ (fun _ ↦ (0 : ℝ)) ⁻¹' B) := by
   ext ω
   simp only [Set.mem_preimage, Set.mem_union, Set.mem_iUnion, Set.mem_inter_iff,
     Set.mem_ofPred_eq]
@@ -164,8 +222,7 @@ theorem shift_preimage_eq {E : Type*} (Y : ℕ → Ω → E) (s : Ω → ℕ∞)
   | coe n => simp [shift, h]
 
 /-- If `Y_t` is `ℱ_t`-measurable for every `t`, then `Y_{s+k}` is `ℱ_{s+k}`-measurable. -/
-theorem measurable_shift {E : Type*} [MeasurableSpace E] (hs : IsStoppingTime ℱ s)
-    {Y : ℕ → Ω → E} (hY : ∀ t, Measurable[ℱ t] (Y t)) (k : ℕ) :
+theorem measurable_shift (hs : IsStoppingTime ℱ s) {Y : ℕ → Ω → ℝ} (hY : ∀ t, Measurable[ℱ t] (Y t)) (k : ℕ) :
     Measurable[shiftFiltration hs k] (shift Y s k) := by
   intro B hB
   have hle : ∀ n, ℱ n ≤ ⨆ n, ℱ n := fun n ↦ le_iSup (fun n ↦ (ℱ n : MeasurableSpace Ω)) n
@@ -173,13 +230,8 @@ theorem measurable_shift {E : Type*} [MeasurableSpace E] (hs : IsStoppingTime �
   · rw [shift_preimage_eq]
     refine MeasurableSet.union (MeasurableSet.iUnion fun n ↦ ?_) ?_
     · exact (hle n _ (measurableSet_eq_natCast hs n)).inter (hle _ _ (hY (n + k) hB))
-    · refine MeasurableSet.inter ?_ (hle _ _ (hY k hB))
-      have h1 : {ω | s ω = ⊤} = (⋃ n : ℕ, {ω | s ω = (n : ℕ∞)})ᶜ := by
-        ext ω
-        cases h : s ω with
-        | top => simp [h]
-        | coe n => simp [h]
-      rw [h1]
+    · refine MeasurableSet.inter ?_ (measurable_const hB)
+      rw [setOf_eq_top]
       exact (MeasurableSet.iUnion fun n ↦ hle n _ (measurableSet_eq_natCast hs n)).compl
   · by_cases hkn : k ≤ n
     · have h2 : shift Y s k ⁻¹' B ∩ {ω | s ω + (k : ℕ∞) = (n : ℕ∞)} =
@@ -211,34 +263,22 @@ theorem measurable_shift {E : Type*} [MeasurableSpace E] (hs : IsStoppingTime �
       rw [h2]
       exact @MeasurableSet.empty _ (ℱ n)
 
-theorem measurable_shift' {E : Type*} [MeasurableSpace E] (hs : IsStoppingTime ℱ s)
-    {Y : ℕ → Ω → E} (hY : ∀ t, Measurable (Y t)) (k : ℕ) : Measurable (shift Y s k) := by
+theorem measurable_shift' (hs : IsStoppingTime ℱ s) {Y : ℕ → Ω → ℝ} (hY : ∀ t, Measurable (Y t))
+    (k : ℕ) : Measurable (shift Y s k) := by
   intro B hB
   rw [shift_preimage_eq]
   refine MeasurableSet.union (MeasurableSet.iUnion fun n ↦ ?_) ?_
   · exact (ℱ.le n _ (measurableSet_eq_natCast hs n)).inter (hY (n + k) hB)
-  · refine MeasurableSet.inter ?_ (hY k hB)
-    have h1 : {ω | s ω = ⊤} = (⋃ n : ℕ, {ω | s ω = (n : ℕ∞)})ᶜ := by
-      ext ω
-      cases h : s ω with
-      | top => simp [h]
-      | coe n => simp [h]
-    rw [h1]
+  · refine MeasurableSet.inter ?_ (measurable_const hB)
+    rw [setOf_eq_top]
     exact (MeasurableSet.iUnion fun n ↦ ℱ.le n _ (measurableSet_eq_natCast hs n)).compl
 
 /-- If `Y_t` is `ℱ_t`-measurable for every `t`, then `Y_s` is `ℱ_s`-measurable. -/
-theorem measurable_valueAt {E : Type*} [MeasurableSpace E] (hs : IsStoppingTime ℱ s)
-    {Y : ℕ → Ω → E} (hY : ∀ t, Measurable[ℱ t] (Y t)) :
+theorem measurable_valueAt (hs : IsStoppingTime ℱ s) {Y : ℕ → Ω → ℝ}
+    (hY : ∀ t, Measurable[ℱ t] (Y t)) :
     Measurable[hs.measurableSpace] (valueAt Y s) := by
   have h := measurable_shift hs hY 0
   rwa [shift_zero, shiftFiltration_zero] at h
-
-theorem iUnion_eq_natCast_ae_eq_univ (hfin : ∀ᵐ ω ∂μ, s ω < ⊤) :
-    (⋃ n : ℕ, {ω | s ω = (n : ℕ∞)}) =ᵐ[μ] Set.univ := by
-  refine eventuallyEq_univ.2 ?_
-  filter_upwards [hfin] with ω hω
-  obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.1 hω.ne
-  exact Set.mem_iUnion.2 ⟨n, hn.symm⟩
 
 theorem pairwise_disjoint_eq_natCast (s : Ω → ℕ∞) :
     Pairwise (Function.onFun Disjoint fun n : ℕ ↦ {ω | s ω = (n : ℕ∞)}) := by
@@ -248,8 +288,7 @@ theorem pairwise_disjoint_eq_natCast (s : Ω → ℕ∞) :
   exact_mod_cast h
 
 /-- `Y_{s+k}` is integrable if the conditional means `𝔼(|Y_t| | ℱ_t)` are uniformly bounded. -/
-theorem integrable_shift [IsFiniteMeasure μ] (hs : IsStoppingTime ℱ s)
-    (hfin : ∀ᵐ ω ∂μ, s ω < ⊤) {f : ℕ → Ω → ℝ} (hfm : ∀ t, Measurable (f t))
+theorem integrable_shift [IsFiniteMeasure μ] (hs : IsStoppingTime ℱ s) {f : ℕ → Ω → ℝ} (hfm : ∀ t, Measurable (f t))
     (hf : ∀ t, Integrable (f t) μ) {C : ℝ}
     (hC : ∀ t, ∀ᵐ ω ∂μ, (μ[fun ω ↦ |f t ω| | ℱ t]) ω ≤ C) (k : ℕ) :
     Integrable (shift f s k) μ := by
@@ -282,8 +321,13 @@ theorem integrable_shift [IsFiniteMeasure μ] (hs : IsStoppingTime ℱ s)
           rw [ENNReal.ofReal_mul (abs_nonneg C), ofReal_measureReal (measure_ne_top μ _)]
   calc ∫⁻ ω, ‖shift f s k ω‖ₑ ∂μ
       = ∫⁻ ω in ⋃ n : ℕ, {ω | s ω = (n : ℕ∞)}, ‖shift f s k ω‖ₑ ∂μ := by
-        rw [← setLIntegral_univ]
-        exact (setLIntegral_congr (iUnion_eq_natCast_ae_eq_univ hfin)).symm
+        have h1 : ∫⁻ ω in (⋃ n : ℕ, {ω | s ω = (n : ℕ∞)})ᶜ, ‖shift f s k ω‖ₑ ∂μ = 0 := by
+          rw [setLIntegral_congr_fun (g := fun _ ↦ 0) (MeasurableSet.iUnion hAm).compl]
+          · simp
+          · intro ω hω
+            rw [← setOf_eq_top] at hω
+            simp [shift_of_eq_top f hω]
+        rw [← lintegral_add_compl _ (MeasurableSet.iUnion hAm), h1, add_zero]
     _ = ∑' n : ℕ, ∫⁻ ω in {ω | s ω = (n : ℕ∞)}, ‖shift f s k ω‖ₑ ∂μ :=
         lintegral_iUnion hAm (pairwise_disjoint_eq_natCast s) _
     _ ≤ ∑' n : ℕ, ENNReal.ofReal |C| * μ {ω | s ω = (n : ℕ∞)} := ENNReal.tsum_le_tsum hpiece
@@ -321,8 +365,8 @@ theorem condExp_stoppingTime_eq [IsFiniteMeasure μ] (hs : IsStoppingTime ℱ s)
   exact (ae_restrict_iff' (ℱ.le n _ (measurableSet_eq_natCast hs n))).1 h1
 
 /-- The conditional expectation given `ℱ_{s+k}` of `Y_{s+k}` is `𝔼(Y_t | ℱ_t)` at `t = s + k`. -/
-theorem condExp_shift [IsFiniteMeasure μ] (hs : IsStoppingTime ℱ s) (hfin : ∀ᵐ ω ∂μ, s ω < ⊤)
-    {f : ℕ → Ω → ℝ} (hf : ∀ t, Integrable (f t) μ) (k : ℕ) (hfs : Integrable (shift f s k) μ) :
+theorem condExp_shift [IsFiniteMeasure μ] (hs : IsStoppingTime ℱ s) {f : ℕ → Ω → ℝ}
+    (hf : ∀ t, Integrable (f t) μ) (k : ℕ) (hfs : Integrable (shift f s k) μ) :
     μ[shift f s k | shiftFiltration hs k] =ᵐ[μ] shift (fun t ↦ μ[f t | ℱ t]) s k := by
   have h1 := condExp_stoppingTime_eq (μ := μ) (isStoppingTime_add_natCast hs k) (shift f s k)
   have h2 : ∀ᵐ ω ∂μ, ∀ n : ℕ, s ω = (n : ℕ∞) →
@@ -331,11 +375,23 @@ theorem condExp_shift [IsFiniteMeasure μ] (hs : IsStoppingTime ℱ s) (hfin : �
     exact condExp_ae_eq_on (S := {ω | s ω = (n : ℕ∞)})
       (ℱ.mono (Nat.le_add_right n k) _ (measurableSet_eq_natCast hs n)) hfs (hf (n + k))
       fun ω hω ↦ shift_of_eq f hω k
-  filter_upwards [h1, h2, hfin] with ω hω1 hω2 hω3
-  obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.1 hω3.ne
-  have h3 := hω1 (n + k) (by rw [← hn]; push_cast; rfl)
-  rw [shift_of_eq _ hn.symm, ← hω2 n hn.symm, ← h3]
-  rfl
+  -- on `{s = ∞}` both sides vanish
+  have htop : MeasurableSet[shiftFiltration hs k] {ω | s ω = ⊤} := by
+    refine (shiftFiltration hs).mono (Nat.zero_le k) _ ?_
+    rw [shiftFiltration_zero]
+    exact hs.measurable (MeasurableSet.of_discrete (s := {⊤}))
+  have h3 := condExp_ae_eq_on (μ := μ) htop hfs (integrable_zero Ω ℝ μ)
+    fun ω hω ↦ shift_of_eq_top f hω k
+  filter_upwards [h1, h2, h3] with ω hω1 hω2 hω3
+  cases hn : s ω with
+  | top =>
+    rw [hω3 hn, shift_of_eq_top _ hn]
+    have h4 : μ[(fun _ ↦ 0 : Ω → ℝ) | shiftFiltration hs k] = 0 := condExp_zero
+    exact congr_fun h4 ω
+  | coe n =>
+    have h4 := hω1 (n + k) (by rw [hn]; push_cast; rfl)
+    rw [shift_of_eq _ hn, ← hω2 n hn, ← h4]
+    rfl
 
 end Basic
 
@@ -416,69 +472,112 @@ theorem le_condExp_truncSq (h : HasMomentBounds μ 𝒢 x a B K₀ L) {ε : ℝ}
 
 theorem increment_shift (X : ℕ → Ω → ℝ) (s : Ω → ℕ∞) (k : ℕ) :
     increment (SpatioTemporalDrift.shift X s) k =
-      SpatioTemporalDrift.shift (increment X) s k :=
-  rfl
+      SpatioTemporalDrift.shift (increment X) s k := by
+  ext ω
+  cases h : s ω with
+  | top => simp [increment, shift_of_eq_top _ h]
+  | coe n => simp [increment, shift_of_eq _ h, add_assoc]
+
+theorem sq_increment_shift (X : ℕ → Ω → ℝ) (s : Ω → ℕ∞) (k : ℕ) :
+    (fun ω ↦ increment (SpatioTemporalDrift.shift X s) k ω ^ 2) =
+      SpatioTemporalDrift.shift (fun t ω ↦ increment X t ω ^ 2) s k := by
+  ext ω
+  rw [increment_shift]
+  cases h : s ω with
+  | top => simp [shift_of_eq_top _ h]
+  | coe n => simp [shift_of_eq _ h]
 
 theorem tailSq_shift (X : ℕ → Ω → ℝ) (s : Ω → ℕ∞) (M : ℝ) (k : ℕ) :
     tailSq (SpatioTemporalDrift.shift X s) M k =
       SpatioTemporalDrift.shift (tailSq X M) s k := by
   ext ω
-  simp only [tailSq, SpatioTemporalDrift.shift, Set.indicator_apply, Set.mem_ofPred_eq,
-    increment_shift]
+  simp only [tailSq, Set.indicator_apply, Set.mem_ofPred_eq, increment_shift]
+  cases h : s ω with
+  | top => simp [shift_of_eq_top _ h]
+  | coe n => simp [shift_of_eq _ h, tailSq, Set.indicator_apply]
 
 variable [IsProbabilityMeasure μ] {s : Ω → ℕ∞}
 
+theorem const_nonneg (h : HasMomentBounds μ 𝒢 x a B K₀ L) : 0 ≤ K₀ := by
+  have h1 : 0 ≤ᵐ[μ] μ[fun ω ↦ increment x 0 ω ^ 2 | 𝒢 0] :=
+    condExp_nonneg (Eventually.of_forall fun ω ↦ sq_nonneg (increment x 0 ω))
+  obtain ⟨ω, hω1, hω2⟩ := (h1.and (h.condExp_sq_le 0)).exists
+  exact le_trans hω1 hω2
+
 theorem integrable_shift_sq (h : HasMomentBounds μ ℱ X a B K₀ L) (hs : IsStoppingTime ℱ s)
-    (hfin : ∀ᵐ ω ∂μ, s ω < ⊤) (k : ℕ) :
-    Integrable (SpatioTemporalDrift.shift (fun t ω ↦ increment X t ω ^ 2) s k) μ := by
-  refine integrable_shift hs hfin (fun t ↦ (measurable_increment h.adapted t).pow_const 2)
+    (k : ℕ) : Integrable (SpatioTemporalDrift.shift (fun t ω ↦ increment X t ω ^ 2) s k) μ := by
+  refine integrable_shift hs (fun t ↦ (measurable_increment h.adapted t).pow_const 2)
     h.integrable_sq (C := K₀) (fun t ↦ ?_) k
   simp only [abs_sq]
   exact h.condExp_sq_le t
 
 theorem integrable_shift_increment (h : HasMomentBounds μ ℱ X a B K₀ L)
-    (hs : IsStoppingTime ℱ s) (hfin : ∀ᵐ ω ∂μ, s ω < ⊤) (k : ℕ) :
+    (hs : IsStoppingTime ℱ s) (k : ℕ) :
     Integrable (SpatioTemporalDrift.shift (increment X) s k) μ := by
-  have h1 : MemLp (SpatioTemporalDrift.shift (increment X) s k) 2 μ :=
-    (memLp_two_iff_integrable_sq (measurable_shift' hs
-      (fun t ↦ measurable_increment h.adapted t) k).aestronglyMeasurable).2
-      (h.integrable_shift_sq hs hfin k)
+  have h1 : MemLp (SpatioTemporalDrift.shift (increment X) s k) 2 μ := by
+    refine (memLp_two_iff_integrable_sq (measurable_shift' hs
+      (fun t ↦ measurable_increment h.adapted t) k).aestronglyMeasurable).2 ?_
+    have h2 := h.integrable_shift_sq hs k
+    rw [← sq_increment_shift] at h2
+    simpa only [increment_shift] using h2
   exact h1.integrable one_le_two
 
-/-- The process after an almost surely finite stopping time satisfies the same bounds. -/
-theorem shift (h : HasMomentBounds μ ℱ X a B K₀ L) (hs : IsStoppingTime ℱ s)
-    (hfin : ∀ᵐ ω ∂μ, s ω < ⊤) :
+/-- The process after a stopping time satisfies the same bounds. -/
+theorem shift (h : HasMomentBounds μ ℱ X a B K₀ L) (ha : 0 < a) (hs : IsStoppingTime ℱ s) :
     HasMomentBounds μ (shiftFiltration hs) (SpatioTemporalDrift.shift X s) a B K₀ L where
   adapted k := measurable_shift hs h.adapted k
-  nonneg k ω := h.nonneg _ _
-  integrable_sq k := h.integrable_shift_sq hs hfin k
+  nonneg k ω := by
+    unfold SpatioTemporalDrift.shift
+    split_ifs
+    · exact le_rfl
+    · exact h.nonneg _ _
+  integrable_sq k := by
+    rw [sq_increment_shift]
+    exact h.integrable_shift_sq hs k
   condExp_sq_le k := by
-    have h1 := condExp_shift hs hfin h.integrable_sq k (h.integrable_shift_sq hs hfin k)
+    have h1 := condExp_shift hs h.integrable_sq k (h.integrable_shift_sq hs k)
+    rw [sq_increment_shift]
     filter_upwards [h1, ae_all_iff.2 h.condExp_sq_le] with ω hω hω2
-    exact hω.trans_le (hω2 _)
+    rw [hω]
+    cases hn : s ω with
+    | top => rw [shift_of_eq_top _ hn]; exact h.const_nonneg
+    | coe n => rw [shift_of_eq _ hn]; exact hω2 _
   le_condExp_sq k := by
-    have h1 := condExp_shift hs hfin h.integrable_sq k (h.integrable_shift_sq hs hfin k)
+    have h1 := condExp_shift hs h.integrable_sq k (h.integrable_shift_sq hs k)
+    rw [sq_increment_shift]
     filter_upwards [h1, ae_all_iff.2 h.le_condExp_sq] with ω hω hω2 hωa
-    exact (hω2 _ hωa).trans_eq hω.symm
+    rw [hω]
+    cases hn : s ω with
+    | top =>
+      rw [shift_of_eq_top _ hn] at hωa
+      exact absurd ha (not_lt.2 hωa)
+    | coe n =>
+      rw [shift_of_eq _ hn] at hωa ⊢
+      exact hω2 _ hωa
   condExp_tailSq_le ε hε k := by
     rw [tailSq_shift]
     have h2 : Integrable (SpatioTemporalDrift.shift (tailSq X (L ε)) s k) μ := by
-      refine (h.integrable_shift_sq hs hfin k).mono'
+      refine (h.integrable_shift_sq hs k).mono'
         (measurable_shift' hs (measurable_tailSq h.adapted _) k).aestronglyMeasurable
         (Eventually.of_forall fun ω ↦ ?_)
-      simp only [SpatioTemporalDrift.shift]
-      rw [Real.norm_of_nonneg (tailSq_nonneg _ _ _ _)]
-      exact tailSq_le _ _ _ _
-    have h1 := condExp_shift hs hfin (h.integrable_tailSq (L ε)) k h2
+      cases hn : s ω with
+      | top => simp [shift_of_eq_top _ hn]
+      | coe n =>
+        rw [shift_of_eq _ hn, shift_of_eq _ hn, Real.norm_of_nonneg (tailSq_nonneg _ _ _ _)]
+        exact tailSq_le _ _ _ _
+    have h1 := condExp_shift hs (h.integrable_tailSq (L ε)) k h2
     filter_upwards [h1, ae_all_iff.2 (h.condExp_tailSq_le ε hε)] with ω hω hω2
-    exact hω.trans_le (hω2 _)
+    rw [hω]
+    cases hn : s ω with
+    | top => rw [shift_of_eq_top _ hn]; exact hε.le
+    | coe n => rw [shift_of_eq _ hn]; exact hω2 _
 
 /-- The conditional drift at time `s + k`. -/
 theorem condExp_increment_shift (h : HasMomentBounds μ ℱ X a B K₀ L) (hs : IsStoppingTime ℱ s)
-    (hfin : ∀ᵐ ω ∂μ, s ω < ⊤) (k : ℕ) :
-    μ[increment (SpatioTemporalDrift.shift X s) k | shiftFiltration hs k] =ᵐ[μ]
-      SpatioTemporalDrift.shift (fun t ↦ μ[increment X t | ℱ t]) s k :=
-  condExp_shift hs hfin h.integrable_increment k (h.integrable_shift_increment hs hfin k)
+    (k : ℕ) : μ[increment (SpatioTemporalDrift.shift X s) k | shiftFiltration hs k] =ᵐ[μ]
+      SpatioTemporalDrift.shift (fun t ↦ μ[increment X t | ℱ t]) s k := by
+  rw [increment_shift]
+  exact condExp_shift hs h.integrable_increment k (h.integrable_shift_increment hs k)
 
 end HasMomentBounds
 
@@ -533,6 +632,13 @@ theorem firstAfter_eq_natCast (h : s ω ≤ n) (hn : ω ∈ P n) (hlt : ∀ t < 
   by_contra! h1
   exact hlt t (by exact_mod_cast h1) ht.1 ht.2
 
+theorem firstAfter_congr {P Q : ℕ → Set Ω} {s σ : Ω → ℕ∞} {ω : Ω} (hs : s ω = σ ω)
+    (h : ∀ t : ℕ, s ω ≤ t → (ω ∈ P t ↔ ω ∈ Q t)) : firstAfter P s ω = firstAfter Q σ ω := by
+  unfold firstAfter
+  refine iInf_congr fun t ↦ iInf_congr_Prop ?_ fun _ ↦ rfl
+  rw [← hs]
+  exact and_congr_right fun h1 ↦ h t h1
+
 theorem isStoppingTime_firstAfter (h : ∀ t : ℕ, MeasurableSet[ℱ t] ({ω | s ω ≤ t} ∩ P t)) :
     IsStoppingTime ℱ (firstAfter P s) := by
   intro n
@@ -561,6 +667,9 @@ theorem isStoppingTime_firstAfter_of_eq
       exact ⟨by rw [h2]; exact_mod_cast hn, h3⟩
   rw [h1]
   exact MeasurableSet.biUnion (Set.to_countable _) fun n hn ↦ h n t hn
+
+theorem firstAfter_of_eq_top (hs : s ω = ⊤) : firstAfter P s ω = ⊤ :=
+  top_le_iff.1 (hs ▸ le_firstAfter)
 
 /-- First times relative to the origin `s`. -/
 theorem firstAfter_eq_add {P : ℕ → Set Ω} {s : Ω → ℕ∞} {ω : Ω} (hs : s ω < ⊤) :
@@ -593,6 +702,19 @@ theorem firstAfter_eq_add {P : ℕ → Set Ω} {s : Ω → ℕ∞} {ω : Ω} (hs
     rw [h3, ← hm]
     push_cast
     rfl
+
+/-- A first time after `s` that is defined through the values of `X` is `s` plus the corresponding
+first index of the shifted process. -/
+theorem firstAfter_eq_add_shift (X : ℕ → Ω → ℝ) (p : Ω → ℝ → Prop) (s : Ω → ℕ∞) (ω : Ω) :
+    firstAfter (fun t ↦ {ω | p ω (X t ω)}) s ω =
+      s ω + firstAfter (fun k ↦ {ω | p ω (shift X s k ω)}) (fun _ ↦ 0) ω := by
+  cases hn : s ω with
+  | top => rw [firstAfter_of_eq_top hn, top_add]
+  | coe n =>
+    rw [← hn, firstAfter_eq_add (hn ▸ ENat.natCast_lt_top n)]
+    congr 1
+    refine firstAfter_congr rfl fun k _ ↦ ?_
+    simp only [Set.mem_ofPred_eq, shift_of_eq X hn, hn, ENat.toNat_natCast]
 
 end FirstAfter
 
@@ -641,12 +763,13 @@ theorem measurable_stopAt [MeasurableSpace E] {𝒢 : Filtration ℕ m0} (hx : �
     exact Measurable.ite (𝒢.mono (Nat.le_succ k) _ (hτ k)) (ih.mono (𝒢.mono (Nat.le_succ k)) le_rfl)
       (hx (k + 1))
 
-/-- The stopped process is eventually constant on `{τ < ∞}`. -/
-theorem eventually_stopAt_eq (h : τ ω < ⊤) :
-    ∀ᶠ k in atTop, stopAt x τ k ω = x (τ ω).toNat ω := by
+/-- The stopped process is eventually equal to `x_τ` on `{τ < ∞}`. -/
+theorem eventually_stopAt_eq {x : ℕ → Ω → ℝ} (h : τ ω < ⊤) :
+    ∀ᶠ k in atTop, stopAt x τ k ω = valueAt x τ ω := by
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.1 h.ne
   filter_upwards [eventually_ge_atTop n] with k hk
-  exact stopAt_of_ge (by rw [← hn]; exact_mod_cast hk)
+  rw [stopAt_of_ge (by rw [← hn]; exact_mod_cast hk), valueAt_of_eq x hn.symm, ← hn,
+    ENat.toNat_natCast]
 
 end StopAt
 

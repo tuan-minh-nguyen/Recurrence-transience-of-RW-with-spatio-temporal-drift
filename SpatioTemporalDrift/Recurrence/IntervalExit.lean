@@ -88,7 +88,8 @@ theorem condExp_truncFn_valueAt_le {M : ℝ} (hE : MeasurableSet[𝒢 0] E) (hEA
     by_cases hω : ω ∈ E
     · rw [Set.indicator_of_mem hω] at h1 ⊢
       have h2 : 0 ≤ truncFn C θ (L (B / 2)) (N ω) (valueAt x (exitIndex x a N) ω) :=
-        truncFn_nonneg C h.neg_one_lt (h.N_pos (hEA hω)) (by linarith) (h.bounds.nonneg _ ω)
+        truncFn_nonneg C h.neg_one_lt (h.N_pos (hEA hω)) (by linarith)
+          (valueAt_nonneg h.bounds.nonneg _ ω)
       rw [Real.norm_of_nonneg h2]
       exact (truncFn_le_concaveFn_add C h.neg_one_lt (h.N_pos (hEA hω)) _).trans h1
     · rw [Set.indicator_of_notMem hω, norm_zero]
@@ -110,7 +111,6 @@ theorem condExp_truncFn_valueAt_le {M : ℝ} (hE : MeasurableSet[𝒢 0] E) (hEA
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_stopAt_eq (x := x) (hω (hEA hωE))] with k hk
     rw [exitZ_of_mem hωE, hk, Set.indicator_of_mem hωE]
-    rfl
 
 /-- `ℙ(x_τ > N | 𝒢_0) ≤ G(γ) / G(1)` on `A`, if `x_0 ≤ γ N` on `A`. -/
 theorem condExp_exit_above_le {γ : ℝ} (hγ : ∀ ω ∈ A, x 0 ω ≤ γ * N ω) (hγ1 : γ < 1) :
@@ -148,7 +148,7 @@ theorem condExp_exit_above_le {γ : ℝ} (hγ : ∀ ω ∈ A, x 0 ω ≤ γ * N 
     · -- on `{x_τ > N}` we have `h_N(x_τ) ≥ h_N(N) = N G(1)`
       have h2 := h.N_pos hω.1
       have h3 : 0 ≤ truncFn C θ (L (B / 2)) (N ω) (valueAt x (exitIndex x a N) ω) :=
-        truncFn_nonneg C h.neg_one_lt h2 (by linarith) (h.bounds.nonneg _ ω)
+        truncFn_nonneg C h.neg_one_lt h2 (by linarith) (valueAt_nonneg h.bounds.nonneg _ ω)
       rw [zero_add, zero_mul, add_zero, Set.indicator_of_mem hω]
       by_cases hωT : ω ∈ {ω | exitIndex x a N ω < ⊤ ∧ N ω < valueAt x (exitIndex x a N) ω}
       · rw [Set.indicator_of_mem hωT]
@@ -295,8 +295,11 @@ theorem intervalExit_eq_firstAfter {ω : Ω} (hs : s ω < ⊤)
 /-- The duration `τ - s` is the exit index of the shifted process. -/
 theorem intervalExit_eq_add {ω : Ω} (hs : s ω < ⊤) (h : valueAt X s ω ∈ Set.Icc a (N ω)) :
     intervalExit X a N s ω = s ω + exitIndex (shift X s) a N ω := by
+  obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.1 hs.ne
   rw [intervalExit_eq_firstAfter hs h, firstAfter_eq_add hs]
-  rfl
+  congr 1
+  refine firstAfter_congr rfl fun k _ ↦ ?_
+  simp only [Set.mem_ofPred_eq, shift_of_eq X hn.symm, ← hn, ENat.toNat_natCast]
 
 theorem valueAt_add {Y : ℕ → Ω → ℝ} {σ : Ω → ℕ∞} {τ : Ω → ℕ∞} {ω : Ω} (hs : s ω < ⊤)
     (hσ : σ ω < ⊤) (hτ : τ ω = s ω + σ ω) : valueAt Y τ ω = valueAt (shift Y s) σ ω := by
@@ -345,11 +348,11 @@ theorem exists_interval_exit_on [IsProbabilityMeasure μ] (hX : Adapted ℱ X)
   have hIcc : ∀ ω ∈ A', valueAt X s ω ∈ Set.Icc a (N ω) := fun ω hω ↦
     ⟨hω.2.2.1, hω.2.2.2.trans (by nlinarith [hNpos ω hω])⟩
   have hexit : ExitHypotheses μ (shiftFiltration hs) (shift X s) a B K₀ L c θ C N A' := by
-    refine ⟨hb.shift hs hfin, ha, hB, hc, hθ1, hθ0, hL _, hC, ?_, ?_,
+    refine ⟨hb.shift ha hs, ha, hB, hc, hθ1, hθ0, hL _, hC, ?_, ?_,
       fun ω hω ↦ hN₀L.trans hω.2.1, fun ω hω ↦ hN₀ _ hω.2.1, fun k ↦ ?_⟩
     · rwa [shiftFiltration_zero]
     · rwa [shiftFiltration_zero]
-    · filter_upwards [hb.condExp_increment_shift hs hfin k, ae_all_iff.2 hdrift, hfin]
+    · filter_upwards [hb.condExp_increment_shift hs k, ae_all_iff.2 hdrift, hfin]
         with ω hω1 hω2 hω3 hω4 hω5
       obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.1 hω3.ne
       rw [hω1, shift_of_eq _ hn.symm, shift_of_eq _ hn.symm]

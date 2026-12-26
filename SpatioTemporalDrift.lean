@@ -11,3 +11,6 @@ public import SpatioTemporalDrift.Recurrence.IntervalExit
 public import SpatioTemporalDrift.Recurrence.MainTheorem
 public import SpatioTemporalDrift.StoppingTimes
 public import SpatioTemporalDrift.Taylor
+public import SpatioTemporalDrift.Transience.Growth
+public import SpatioTemporalDrift.Transience.OneTrial
+public import SpatioTemporalDrift.Transience.UpwardJump
