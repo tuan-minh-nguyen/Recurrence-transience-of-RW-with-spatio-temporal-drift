@@ -78,4 +78,28 @@ theorem measure_iInter_eq_zero {S : ℕ → Set Ω} (hSm : ∀ k, MeasurableSet 
   rw [div_lt_iff₀ hIpos] at hK
   linarith
 
+/-- A bounded factor preserves integrability on a set. -/
+theorem integrableOn_mul_of_abs_le {S : Set Ω} (hS : MeasurableSet S) {p D : Ω → ℝ}
+    (hp : Measurable p) (hD : Integrable D μ) {C : ℝ} (hC : ∀ ω ∈ S, |p ω| ≤ C) :
+    IntegrableOn (fun ω ↦ p ω * D ω) S μ := by
+  refine Integrable.mono' (hD.norm.const_mul C).integrableOn
+    (hp.aestronglyMeasurable.mul hD.aestronglyMeasurable).restrict
+    ((ae_restrict_iff' hS).2 (Eventually.of_forall fun ω hω ↦ ?_))
+  rw [norm_mul, Real.norm_eq_abs]
+  exact mul_le_mul_of_nonneg_right (hC ω hω) (norm_nonneg _)
+
+/-- If the partial sums of the probabilities of `U_k` are bounded by `c`, so is the probability of
+the union. -/
+theorem measureReal_iUnion_le_of_sum_le [IsFiniteMeasure μ] {U : ℕ → Set Ω} {c : ℝ}
+    (h : ∀ K, ∑ k ∈ Finset.range K, μ.real (U k) ≤ c) : μ.real (⋃ k, U k) ≤ c := by
+  have hc : 0 ≤ c := by simpa using h 0
+  refine ENNReal.toReal_le_of_le_ofReal hc ((measure_iUnion_le U).trans ?_)
+  refine ENNReal.tsum_le_of_sum_range_le fun K ↦ ?_
+  have h1 : ∑ k ∈ Finset.range K, μ (U k) =
+      ENNReal.ofReal (∑ k ∈ Finset.range K, μ.real (U k)) := by
+    rw [ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ measureReal_nonneg]
+    exact Finset.sum_congr rfl fun k _ ↦ (ofReal_measureReal (measure_ne_top μ _)).symm
+  rw [h1]
+  exact ENNReal.ofReal_le_ofReal (h K)
+
 end SpatioTemporalDrift

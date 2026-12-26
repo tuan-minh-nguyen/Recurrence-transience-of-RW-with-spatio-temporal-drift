@@ -4,3 +4,7 @@ public import SpatioTemporalDrift.ConditionalStep
 public import SpatioTemporalDrift.Exit
 public import SpatioTemporalDrift.Model
 public import SpatioTemporalDrift.Moments
+public import SpatioTemporalDrift.Recurrence.Barrier
+public import SpatioTemporalDrift.Recurrence.IntervalExit
+public import SpatioTemporalDrift.Recurrence.MainTheorem
+public import SpatioTemporalDrift.Recurrence.Return
