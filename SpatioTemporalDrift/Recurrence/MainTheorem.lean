@@ -23,11 +23,6 @@ namespace SpatioTemporalDrift
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} {ℱ : Filtration ℕ m0}
   {X : ℕ → Ω → ℝ} {a : ℝ}
 
-/-- An event that holds almost surely has probability one. -/
-theorem measure_setOf_eq_one_of_ae [IsProbabilityMeasure μ] {P : Ω → Prop}
-    (h : ∀ᵐ ω ∂μ, P ω) : μ {ω | P ω} = 1 :=
-  (measure_congr (eventuallyEq_univ.2 h)).trans measure_univ
-
 /-! ### The stopping times -/
 
 /-- The level `N_j` of the trial that begins at `s = s_j`: `N_0` on `{X_s < a}` and
@@ -156,9 +151,9 @@ theorem drift_le_of_sq_le {α β ρ r x t N : ℝ} (hα : -1 < α) (hβ : (1 + �
           (by positivity) h6) hρ.le
     _ = _ := by ring
 
-/-- One trial. For suitable constants `N₀`, `ν > 0` and `T₀ ≥ t₀`, every trial that begins at an almost
-surely finite stopping time `s ≥ T₀` with `Y_s ≤ r` ends almost surely at a finite time `τ`, and
-`ℙ(τ < ∞, X_τ < a | ℱ_s) ≥ ν`. This is (22). -/
+/-- One trial. For suitable constants `N₀`, `ν > 0` and `T₀ ≥ t₀`, every trial that begins at an
+almost surely finite stopping time `s ≥ T₀` with `Y_s ≤ r` ends almost surely at a finite time `τ`,
+and `ℙ(τ < ∞, X_τ < a | ℱ_s) ≥ ν`. This is (22). -/
 theorem exists_trial [IsProbabilityMeasure μ] (hX : Adapted ℱ X) (hnonneg : ∀ t ω, 0 ≤ X t ω)
     (ha : 0 < a) {α β ρ r : ℝ} (hα : -1 < α) (hβ : (1 + α) / 2 ≤ β) (hρ : 0 < ρ)
     (h1 : HypothesisH1 μ ℱ X) (h2 : HypothesisH2 μ ℱ X a) {t₀ : ℕ} (ht₀ : 1 ≤ t₀)
@@ -316,8 +311,8 @@ theorem recurrence [IsProbabilityMeasure μ] (hX : Adapted ℱ X) (hnonneg : ∀
     intro j
     induction j with
     | zero =>
-      exact hdiff _ (isStoppingTime_const ℱ T₀) (Eventually.of_forall fun _ ↦ ENat.natCast_lt_top T₀)
-        (Eventually.of_forall fun _ ↦ hT₀')
+      exact hdiff _ (isStoppingTime_const ℱ T₀)
+        (Eventually.of_forall fun _ ↦ ENat.natCast_lt_top T₀) (Eventually.of_forall fun _ ↦ hT₀')
     | succ j ih =>
       have h3 := (htrial (S j) (hSst j) ih (hST₀ j) (Eventually.of_forall (hSY j))).1
       refine hdiff _ (isStoppingTime_add_natCast (hτst j) 1) ?_ (Eventually.of_forall fun ω ↦ ?_)

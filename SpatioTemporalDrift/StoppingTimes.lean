@@ -227,7 +227,8 @@ theorem shift_preimage_eq (Y : ℕ → Ω → ℝ) (s : Ω → ℕ∞) (k : ℕ)
   | coe n => simp [shift, h]
 
 /-- If `Y_t` is `ℱ_t`-measurable for every `t`, then `Y_{s+k}` is `ℱ_{s+k}`-measurable. -/
-theorem measurable_shift (hs : IsStoppingTime ℱ s) {Y : ℕ → Ω → ℝ} (hY : ∀ t, Measurable[ℱ t] (Y t)) (k : ℕ) :
+theorem measurable_shift (hs : IsStoppingTime ℱ s) {Y : ℕ → Ω → ℝ}
+    (hY : ∀ t, Measurable[ℱ t] (Y t)) (k : ℕ) :
     Measurable[shiftFiltration hs k] (shift Y s k) := by
   intro B hB
   have hle : ∀ n, ℱ n ≤ ⨆ n, ℱ n := fun n ↦ le_iSup (fun n ↦ (ℱ n : MeasurableSpace Ω)) n
@@ -293,7 +294,8 @@ theorem pairwise_disjoint_eq_natCast (s : Ω → ℕ∞) :
   exact_mod_cast h
 
 /-- `Y_{s+k}` is integrable if the conditional means `𝔼(|Y_t| | ℱ_t)` are uniformly bounded. -/
-theorem integrable_shift [IsFiniteMeasure μ] (hs : IsStoppingTime ℱ s) {f : ℕ → Ω → ℝ} (hfm : ∀ t, Measurable (f t))
+theorem integrable_shift [IsFiniteMeasure μ] (hs : IsStoppingTime ℱ s) {f : ℕ → Ω → ℝ}
+    (hfm : ∀ t, Measurable (f t))
     (hf : ∀ t, Integrable (f t) μ) {C : ℝ}
     (hC : ∀ t, ∀ᵐ ω ∂μ, (μ[fun ω ↦ |f t ω| | ℱ t]) ω ≤ C) (k : ℕ) :
     Integrable (shift f s k) μ := by
@@ -762,8 +764,8 @@ theorem stopAt_succ_of_lt (h : (k : ℕ∞) < τ ω) : stopAt x τ (k + 1) ω = 
 theorem stopAt_succ_of_ge (h : τ ω ≤ k) : stopAt x τ (k + 1) ω = stopAt x τ k ω := by
   rw [stopAt_of_ge h, stopAt_of_ge (h.trans (by exact_mod_cast Nat.le_succ k))]
 
-theorem measurable_stopAt [MeasurableSpace E] {𝒢 : Filtration ℕ m0} (hx : ∀ k, Measurable[𝒢 k] (x k))
-    (hτ : IsStoppingTime 𝒢 τ) (k : ℕ) : Measurable[𝒢 k] (stopAt x τ k) := by
+theorem measurable_stopAt [MeasurableSpace E] {𝒢 : Filtration ℕ m0}
+    (hx : ∀ k, Measurable[𝒢 k] (x k)) (hτ : IsStoppingTime 𝒢 τ) (k : ℕ) : Measurable[𝒢 k] (stopAt x τ k) := by
   induction k with
   | zero =>
     rw [stopAt_zero]

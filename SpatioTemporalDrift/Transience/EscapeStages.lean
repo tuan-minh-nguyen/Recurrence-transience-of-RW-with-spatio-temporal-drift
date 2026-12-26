@@ -5,8 +5,8 @@ public import SpatioTemporalDrift.Transience.LevelGrowth
 
 /-! # Lemma 3.2: the stages
 
-Let `s` be a stopping time and let `E ∈ ℱ_s`. As in the manuscript we define recursively the stopping
-times `S_k` and the events `E_{k-1} ∈ ℱ_{S_k}`; write `x_k = X_{S_k}`:
+Let `s` be a stopping time and let `E ∈ ℱ_s`. As in the manuscript we define recursively the
+stopping times `S_k` and the events `E_{k-1} ∈ ℱ_{S_k}`; write `x_k = X_{S_k}`:
 
 * `S_0 = s` and `E_{-1} = E`;
 * `H_k = inf {m ≥ 1 : ∑_{ℓ < m} (1 + S_k + ℓ) ^ (-β) ≥ κ x_k ^ (1 - α)}` with

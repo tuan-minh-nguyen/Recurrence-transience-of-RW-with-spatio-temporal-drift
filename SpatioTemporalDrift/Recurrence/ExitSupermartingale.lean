@@ -112,7 +112,8 @@ include h
 theorem C_pos : 0 < C := by
   have h1 : 0 < 1 + θ := by linarith [h.neg_one_lt]
   have h2 : 0 < (1 + L (B / 2) / a) ^ θ :=
-    Real.rpow_pos_of_pos (by linarith [div_pos (by linarith [h.one_le_L] : 0 < L (B / 2)) h.a_pos]) θ
+    Real.rpow_pos_of_pos
+      (by linarith [div_pos (by linarith [h.one_le_L] : 0 < L (B / 2)) h.a_pos]) θ
   rw [h.C_eq]
   have := h.c_pos
   have := h.B_pos

@@ -312,7 +312,8 @@ theorem concaveDeriv_mul_add_le {a B c d v : ℝ} (ha : 0 < a) (hB : 0 < B) (hc 
     calc 1 / 2 * |concaveDeriv2 C θ n (x + L)| * v
         ≥ 1 / 2 * (1 / 2 * C * (1 + θ) * (1 + L / a) ^ θ * x ^ θ * n ^ (-(1 + θ)) *
             concaveDeriv C θ n x) * (B / 2) := by gcongr
-      _ = C * (1 + θ) * (1 + L / a) ^ θ * B * (x ^ θ * n ^ (-(1 + θ)) * concaveDeriv C θ n x) / 8 := by
+      _ = C * (1 + θ) * (1 + L / a) ^ θ * B *
+            (x ^ θ * n ^ (-(1 + θ)) * concaveDeriv C θ n x) / 8 := by
           ring
       _ = concaveDeriv C θ n x * (c * x ^ θ * n ^ (-(1 + θ))) := by rw [hC']; ring
   have h4 : concaveDeriv C θ n x * d ≤ concaveDeriv C θ n x * (c * x ^ θ * n ^ (-(1 + θ))) :=
@@ -433,7 +434,8 @@ theorem exists_forall_mul_rpow_le_log_two (C L : ℝ) {θ : ℝ} (hθ : -1 < θ)
   have h1θ : 0 < 1 + θ := by linarith
   have h1 : Tendsto (fun n : ℝ ↦ C * (L / n) ^ (1 + θ)) atTop (𝓝 0) := by
     have h2 : Tendsto (fun n : ℝ ↦ L / n) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
-    have h3 := ((Real.continuousAt_rpow_const 0 (1 + θ) (Or.inr h1θ.le)).tendsto.comp h2).const_mul C
+    have h3 :=
+      ((Real.continuousAt_rpow_const 0 (1 + θ) (Or.inr h1θ.le)).tendsto.comp h2).const_mul C
     simpa [Real.zero_rpow h1θ.ne'] using h3
   obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 (h1.eventually_le_const (Real.log_pos one_lt_two))
   exact ⟨max L n₀, le_max_left _ _, fun n hn ↦ hn₀ n ((le_max_right _ _).trans hn)⟩

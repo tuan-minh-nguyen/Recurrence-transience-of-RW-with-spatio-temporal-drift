@@ -10,7 +10,8 @@ Let `Y_t = X_t² / t`. We follow the proof of Lemma 2.1 of the manuscript:
 
 * `condExp_scaledSq_sub` is the identity (4) for `𝔼(Y_{t+1} - Y_t | ℱ_t)`;
 * `exists_forall_add_rpow_le` is the choice (5) of `r`;
-* `condExp_scaledSq_sub_le` is the estimate (6): on `{Y_t > r}` this is at most `-Y_t / (2 (t + 1))`;
+* `condExp_scaledSq_sub_le` is the estimate (6): on `{Y_t > r}` this is at most
+  `-Y_t / (2 (t + 1))`;
 * `aboveScale r m` is the process `V_t = Y_t 𝟙{σ_m > t}`, where `σ_m = inf {t ≥ m : Y_t ≤ r}`, and
   `condExp_aboveScale_le` iterates `𝔼(V_{t+1} | ℱ_t) ≤ (1 - 1 / (2 (t + 1))) V_t`;
 * `exists_diffusiveTime_lt_top` is **Lemma 2.1**. -/
@@ -405,9 +406,9 @@ theorem ae_diffusiveTime_const_lt_top (hX : Adapted ℱ X) (hx₀ : ∀ ω, X 0 
 
 end AboveScale
 
-/-- **Lemma 2.1.** Assume `α < 1`, `β ≥ (1 + α) / 2`, `ρ > 0` and `a > 0`. Suppose that (H1) holds and
-that the drift condition (1) is satisfied for every `t ≥ t₀`. Then there is a deterministic `r ≥ 1`
-such that, for every almost surely finite stopping time `s ≥ t₀`, almost surely
+/-- **Lemma 2.1.** Assume `α < 1`, `β ≥ (1 + α) / 2`, `ρ > 0` and `a > 0`. Suppose that (H1) holds
+and that the drift condition (1) is satisfied for every `t ≥ t₀`. Then there is a deterministic
+`r ≥ 1` such that, for every almost surely finite stopping time `s ≥ t₀`, almost surely
 `inf {t ≥ s : Y_t ≤ r} < ∞`. -/
 theorem exists_diffusiveTime_lt_top [IsProbabilityMeasure μ] (hX : Adapted ℱ X)
     (hnonneg : ∀ t ω, 0 ≤ X t ω) {x₀ : ℝ} (hx₀ : ∀ ω, X 0 ω = x₀) (ha : 0 < a) {α β ρ : ℝ}

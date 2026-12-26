@@ -5,9 +5,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-! # The failure probabilities of Lemma 3.2 along a path
 
-The estimates of Lemma 3.2 that follow (36) concern the values of the times `S_k` and the levels `x_k`
-along one path. Let `S_{i+1} ≤ S_i + H_i` and `x_{i+1} ≥ 2 x_i` for `i < k`, where `H_i` is the
-horizon for `S_i` and `x_i`, and let `x_0 ≥ R (1 + S_0) ^ (β / (1 + α))` with `R ≥ 1`. We show
+The estimates of Lemma 3.2 that follow (36) concern the values of the times `S_k` and the levels
+`x_k` along one path. Let `S_{i+1} ≤ S_i + H_i` and `x_{i+1} ≥ 2 x_i` for `i < k`, where `H_i` is
+the horizon for `S_i` and `x_i`, and let `x_0 ≥ R (1 + S_0) ^ (β / (1 + α))` with `R ≥ 1`. We show
 
 * `one_add_rpow_le`: `(1 + S_k) ^ (1 - β) ≤ (1 + S_0) ^ (1 - β) + C x_k ^ (1 - α)`;
 * `exists_failure_bound`: the bound `K H_k / x_k²` of (36) is at most `C (2 ^ k R) ^ (-ε)`;
@@ -193,8 +193,8 @@ theorem exists_horizon_div_sq_le (hα : α < 1) (hβ : 0 ≤ β) (hβ1 : β < 1)
         have h15 : 0 ≤ a₁ * v k ^ (-((1 + α - 2 * β) / (1 - β))) := by positivity
         linarith
 
-/-- If `x_0 ≥ R (1 + S_0) ^ (β / (1 + α))` with `R ≥ 1`, then the bound `K H_k / x_k²` of (36) is at most
-`C (2 ^ k R) ^ (-ε)`, where `ε = min (1 + α, (1 + α - 2β) / (1 - β)) > 0`. -/
+/-- If `x_0 ≥ R (1 + S_0) ^ (β / (1 + α))` with `R ≥ 1`, then the bound `K H_k / x_k²` of (36) is at
+most `C (2 ^ k R) ^ (-ε)`, where `ε = min (1 + α, (1 + α - 2β) / (1 - β)) > 0`. -/
 theorem exists_failure_bound (hα : α ∈ Set.Ioo (-1) 1) (hβ : 0 ≤ β) (hβ' : β < (α + 1) / 2)
     (hκ : 0 ≤ κ) (hK : 0 ≤ K) :
     ∃ C ε : ℝ, 0 < C ∧ 0 < ε ∧ ∀ (R : ℝ) (k : ℕ) (S : ℕ → ℕ) (v : ℕ → ℝ), 1 ≤ R →

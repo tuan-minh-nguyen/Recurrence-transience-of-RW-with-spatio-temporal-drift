@@ -154,7 +154,8 @@ theorem condExp_exit_above_le {γ : ℝ} (hγ : ∀ ω ∈ A, x 0 ω ≤ γ * N 
       · rw [Set.indicator_of_mem hωT]
         have h4 : N ω * expPrimitive C θ 1 ≤
             truncFn C θ (L (B / 2)) (N ω) (valueAt x (exitIndex x a N) ω) := by
-          rw [← concaveFn_mul C θ h2 1, one_mul, ← truncFn_of_le (by linarith : N ω ≤ N ω + L (B / 2))]
+          rw [← concaveFn_mul C θ h2 1, one_mul,
+            ← truncFn_of_le (by linarith : N ω ≤ N ω + L (B / 2))]
           exact truncFn_mono C h.neg_one_lt h2 hωT.2.le
         rw [inv_mul_eq_div, le_div_iff₀ (by positivity), one_mul]
         exact h4
@@ -311,12 +312,12 @@ theorem valueAt_add {Y : ℕ → Ω → ℝ} {σ : Ω → ℕ∞} {τ : Ω → �
     rfl
   rw [valueAt_of_eq Y h1, valueAt_of_eq (shift Y s) hk.symm, shift_of_eq Y hn.symm]
 
-/-- **Lemma 2.2 on an event.** Fix `θ ∈ (-1, 0]`, `c > 0` and `γ < 1`, and suppose that (H1) and (H2)
-hold. There are deterministic constants `N₀` and `ν > 0` such that the following holds for every
-almost surely finite stopping time `s`, every `ℱ_s`-measurable `N` and every event `A ∈ ℱ_s`. If,
-almost surely on `A`, `N ≥ N₀`, `X_s ∈ [a, γ N]` and, for every `t`, the drift is at most
-`c X_t ^ θ N ^ (-(1 + θ))` on `{s ≤ t < τ}`, where `τ = inf {u > s : X_u < a or X_u > N}`, then almost
-surely on `A` we have `τ < ∞` and `ℙ(X_τ < a | ℱ_s) ≥ ν`. -/
+/-- **Lemma 2.2 on an event.** Fix `θ ∈ (-1, 0]`, `c > 0` and `γ < 1`, and suppose that (H1) and
+(H2) hold. There are deterministic constants `N₀` and `ν > 0` such that the following holds for
+every almost surely finite stopping time `s`, every `ℱ_s`-measurable `N` and every event `A ∈ ℱ_s`.
+If, almost surely on `A`, `N ≥ N₀`, `X_s ∈ [a, γ N]` and, for every `t`, the drift is at most
+`c X_t ^ θ N ^ (-(1 + θ))` on `{s ≤ t < τ}`, where `τ = inf {u > s : X_u < a or X_u > N}`, then
+almost surely on `A` we have `τ < ∞` and `ℙ(X_τ < a | ℱ_s) ≥ ν`. -/
 theorem exists_interval_exit_on [IsProbabilityMeasure μ] (hX : Adapted ℱ X)
     (hnonneg : ∀ t ω, 0 ≤ X t ω) (ha : 0 < a) (h1 : HypothesisH1 μ ℱ X)
     (h2 : HypothesisH2 μ ℱ X a) {θ c γ : ℝ} (hθ : θ ∈ Set.Ioc (-1) 0) (hc : 0 < c) (hγ : γ < 1) :
@@ -386,9 +387,9 @@ theorem exists_interval_exit_on [IsProbabilityMeasure μ] (hX : Adapted ℱ X)
   rw [← hω3 (hω1 hωA)]
   exact hω2 (hω1 hωA)
 
-/-- **Lemma 2.2.** Fix `θ ∈ (-1, 0]`, `c > 0` and `γ ∈ (0, 1)`. Suppose that (H1) and (H2) hold. There
-are deterministic constants `N₀` and `ν > 0` such that, if `s` is an almost surely finite stopping
-time and `N` is an `ℱ_s`-measurable random variable with
+/-- **Lemma 2.2.** Fix `θ ∈ (-1, 0]`, `c > 0` and `γ ∈ (0, 1)`. Suppose that (H1) and (H2) hold.
+There are deterministic constants `N₀` and `ν > 0` such that, if `s` is an almost surely finite
+stopping time and `N` is an `ℱ_s`-measurable random variable with
 
 * `N ≥ N₀` and `X_s ∈ [a, γ N]` almost surely,
 * for every `t`, `𝔼(Δ_{t+1} | ℱ_t) ≤ c X_t ^ θ N ^ (-(1 + θ))` almost surely on `{s ≤ t < τ}`, where

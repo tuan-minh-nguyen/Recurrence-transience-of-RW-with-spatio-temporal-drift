@@ -42,6 +42,11 @@ def IsRecurrent (μ : Measure Ω) (X : ℕ → Ω → ℝ) (a : ℝ) : Prop :=
 def IsTransient (μ : Measure Ω) (X : ℕ → Ω → ℝ) : Prop :=
   μ {ω | Tendsto (fun t ↦ X t ω) atTop atTop} = 1
 
+/-- An event that holds almost surely has probability one. -/
+theorem measure_setOf_eq_one_of_ae {μ : Measure Ω} [IsProbabilityMeasure μ] {P : Ω → Prop}
+    (h : ∀ᵐ ω ∂μ, P ω) : μ {ω | P ω} = 1 :=
+  (measure_congr (eventuallyEq_univ.2 h)).trans measure_univ
+
 /-- Hypothesis (H1): for every `ε > 0` there is a deterministic `L < ∞` such that, for every
 `t ≥ 0`, `𝔼(Δ_{t+1}² 𝟙{|Δ_{t+1}| > L} | ℱ_t) ≤ ε` almost surely. -/
 def HypothesisH1 (μ : Measure Ω) (ℱ : Filtration ℕ m0) (X : ℕ → Ω → ℝ) : Prop :=
@@ -115,7 +120,8 @@ variable {ℱ : Filtration ℕ m0} {X : ℕ → Ω → ℝ}
 theorem isStoppingTime_nextEntrance (hX : Adapted ℱ X) (a : ℝ) {τ : Ω → ℕ∞}
     (hτ : IsStoppingTime ℱ τ) : IsStoppingTime ℱ (fun ω ↦ nextEntrance X a (τ ω) ω) := by
   intro n
-  have h : {ω | nextEntrance X a (τ ω) ω ≤ n} = ⋃ t ∈ Set.Iic n, {ω | τ ω < t} ∩ {ω | X t ω ≤ a} := by
+  have h : {ω | nextEntrance X a (τ ω) ω ≤ n} =
+      ⋃ t ∈ Set.Iic n, {ω | τ ω < t} ∩ {ω | X t ω ≤ a} := by
     ext ω
     simp only [Set.mem_ofPred_eq, nextEntrance_le_iff, Set.mem_iUnion, Set.mem_inter_iff,
       Set.mem_Iic, exists_prop]

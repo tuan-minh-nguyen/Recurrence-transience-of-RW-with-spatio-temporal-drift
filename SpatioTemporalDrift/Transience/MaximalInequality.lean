@@ -8,15 +8,16 @@ import Mathlib.Probability.Martingale.OptionalStopping
 
 /-! # The compensated sums of Lemma 3.2 and Doob's inequality
 
-For square integrable `D_ℓ`, measurable with respect to `𝒢_{ℓ+1}`, and events `S_ℓ ∈ 𝒢_ℓ` we consider
+For square integrable `D_ℓ`, measurable with respect to `𝒢_{ℓ+1}`, and events `S_ℓ ∈ 𝒢_ℓ` we
+consider
 
   `M_n = ∑_{ℓ < n} 𝟙_{S_ℓ} (D_ℓ - 𝔼(D_ℓ | 𝒢_ℓ))`.
 
 * `CompensatedSum.martingale`: `(M_n)` is a martingale with respect to `(𝒢_n)`;
 * `CompensatedSum.condExp_max_le`: the conditional form of Doob's inequality used in Lemma 3.2. If
   `𝔼(D_ℓ² | 𝒢_ℓ) ≤ K₀`, and `v ≥ 1` and `H ∈ ℕ` are `𝒢_0`-measurable, then
-  `ℙ(max_{n ≤ H} |M_n| ≥ v / 2 | 𝒢_0) ≤ 4 K₀ H / v²`. As in the manuscript, the inequality is applied
-  on each event `{H = m}`. -/
+  `ℙ(max_{n ≤ H} |M_n| ≥ v / 2 | 𝒢_0) ≤ 4 K₀ H / v²`. As in the manuscript, the inequality is
+  applied on each event `{H = m}`. -/
 
 public section
 
@@ -29,8 +30,8 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} {𝒢 : Filtra
   {S : ℕ → Set Ω} {D : ℕ → Ω → ℝ} {K₀ : ℝ}
 
 /-- The compensated sum `M_n = ∑_{ℓ < n} 𝟙_{S_ℓ} (D_ℓ - 𝔼(D_ℓ | 𝒢_ℓ))`. -/
-@[expose] noncomputable def compSum (μ : Measure Ω) (𝒢 : Filtration ℕ m0) (S : ℕ → Set Ω) (D : ℕ → Ω → ℝ)
-    (n : ℕ) (ω : Ω) : ℝ :=
+@[expose] noncomputable def compSum (μ : Measure Ω) (𝒢 : Filtration ℕ m0) (S : ℕ → Set Ω)
+    (D : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ :=
   ∑ ℓ ∈ Finset.range n, (S ℓ).indicator (fun ω ↦ D ℓ ω - (μ[D ℓ | 𝒢 ℓ]) ω) ω
 
 theorem compSum_succ (μ : Measure Ω) (𝒢 : Filtration ℕ m0) (S : ℕ → Set Ω) (D : ℕ → Ω → ℝ)
@@ -153,8 +154,8 @@ theorem condExp_weight_mul_sq (n : ℕ) :
     (V := fun ω ↦ (S n).indicator (fun ω ↦ D n ω - (μ[D n | 𝒢 n]) ω) ω ^ 2)
     (hwn.mul ((h.measurable_compSum n).pow_const 2)).stronglyMeasurable
     ((hwn.mul (h.measurable_compSum n)).const_mul 2).stronglyMeasurable hwn.stronglyMeasurable
-    (integrable_weight_mul (hw.mono (𝒢.le 0) le_rfl) hw0 hw1 hM.integrable_sq) (hξ.integrable one_le_two)
-    hξ.integrable_sq
+    (integrable_weight_mul (hw.mono (𝒢.le 0) le_rfl) hw0 hw1 hM.integrable_sq)
+    (hξ.integrable one_le_two) hξ.integrable_sq
     (((integrable_weight_mul (hw.mono (𝒢.le 0) le_rfl) hw0 hw1 hprod).const_mul 2).congr
       (Eventually.of_forall fun ω ↦ by ring))
     (integrable_weight_mul (hw.mono (𝒢.le 0) le_rfl) hw0 hw1 hξ.integrable_sq)

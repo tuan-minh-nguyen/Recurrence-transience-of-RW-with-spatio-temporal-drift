@@ -5,9 +5,9 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 /-! # Lemma 3.1: from the launch to the level `N`
 
-We continue with a process `x` observed from time `0` whose drift is nonnegative on `{x_k ≥ a}`. Here
-the time origin is the time `λ` of the manuscript: `x_k = X_{λ+k}` and `𝒢_k = ℱ_{λ+k}`. Let `τ` be
-the first index `k` with `x_k ≤ a` or `x_k > N`, where `N` is `𝒢_0`-measurable. On the event
+We continue with a process `x` observed from time `0` whose drift is nonnegative on `{x_k ≥ a}`.
+Here the time origin is the time `λ` of the manuscript: `x_k = X_{λ+k}` and `𝒢_k = ℱ_{λ+k}`. Let `τ`
+be the first index `k` with `x_k ≤ a` or `x_k > N`, where `N` is `𝒢_0`-measurable. On the event
 `{a < x_0 ≤ N}` we prove, for `Q = ℙ(x_τ > N | 𝒢_0)`,
 
 * `𝔼(n ∧ τ | 𝒢_0) ≤ 5 N² Q / B`, see (30)-(33);
@@ -189,8 +189,8 @@ theorem mul_indicator_lt_le_sum (τ : Ω → ℕ∞) (n : ℕ) (ω : Ω) :
 
 /-! ### Conditional expectations
 
-The event `E ∈ 𝒢_0` is contained in `{a < x_0 ≤ N, 2 ℓ ≤ N ≤ M}`, where `ℓ` is a truncation level with
-`𝔼(Δ² 𝟙{|Δ| > ℓ} | 𝒢_k) ≤ B / 100`, see (28). -/
+The event `E ∈ 𝒢_0` is contained in `{a < x_0 ≤ N, 2 ℓ ≤ N ≤ M}`, where `ℓ` is a truncation level
+with `𝔼(Δ² 𝟙{|Δ| > ℓ} | 𝒢_k) ≤ B / 100`, see (28). -/
 
 /-- The process `𝟙_E x_{k ∧ τ}`. -/
 noncomputable def growthProcess (x : ℕ → Ω → ℝ) (a : ℝ) (N : Ω → ℝ) (E : Set Ω) (k : ℕ) : Ω → ℝ :=
@@ -215,7 +215,8 @@ theorem growthProcess_succ_eq {k : ℕ} {ω : Ω}
 
 /-- The passage to the limit `n → ∞` in (32) and in Step 3. -/
 theorem growth_limit {N Q x₀ : ℝ} {T P : ℕ → ℝ} (hB : 0 < B) (hN : 0 < N)
-    (hT : Monotone T) (hT0 : ∀ n, 0 ≤ T n) (h1 : ∀ n, 9 / 10 * B * T n ≤ 9 / 4 * N ^ 2 * Q + N ^ 2 * P n)
+    (hT : Monotone T) (hT0 : ∀ n, 0 ≤ T n)
+    (h1 : ∀ n, 9 / 10 * B * T n ≤ 9 / 4 * N ^ 2 * Q + N ^ 2 * P n)
     (h2 : ∀ n, x₀ ≤ a + 3 / 2 * N * Q + N * P n + 3 * B / (50 * N) * T n)
     (h3 : ∀ n : ℕ, n * P n ≤ T n) :
     (∀ n, T n ≤ 5 / B * N ^ 2 * Q) ∧ x₀ - a ≤ (3 / 2 + 3 / 10) * N * Q := by

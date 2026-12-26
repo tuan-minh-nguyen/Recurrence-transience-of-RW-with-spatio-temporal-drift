@@ -4,8 +4,8 @@ public import SpatioTemporalDrift.Transience.EscapeStages
 
 /-! # Lemma 3.2: escape to infinity
 
-`exists_escape` is **Lemma 3.2**: if `X_s ≥ R (1 + s) ^ (β / (1 + α))` at a stopping time `s ≥ t₀`, then
-the process tends to infinity with conditional probability at least `1 / 2` given `ℱ_s`.
+`exists_escape` is **Lemma 3.2**: if `X_s ≥ R (1 + s) ^ (β / (1 + α))` at a stopping time `s ≥ t₀`,
+then the process tends to infinity with conditional probability at least `1 / 2` given `ℱ_s`.
 
 * `stage_path`: along a path in `E_{k-1}` the times `S_i` are finite and strictly increasing, and
   the levels `x_i` at least double, see (34);
@@ -51,8 +51,8 @@ section Pathwise
 
 variable {k : ℕ} {ω : Ω}
 
-/-- Along a path in `E_{k-1}`, the times `S_0 < S_1 < ⋯ < S_k` are finite with `S_{i+1} ≤ S_i + H_i`,
-and the levels satisfy `x_{i+1} ≥ 2 x_i`, which is (34). -/
+/-- Along a path in `E_{k-1}`, the times `S_0 < S_1 < ⋯ < S_k` are finite with
+`S_{i+1} ≤ S_i + H_i`, and the levels satisfy `x_{i+1} ≥ 2 x_i`, which is (34). -/
 theorem stage_path (hα : -1 < α) (hβ : 0 ≤ β) (hβ1 : β < 1) (hR : 1 ≤ R)
     (hω : ω ∈ stageEvent X α β κ s (escapeEvent X α β R s) k) :
     ∃ n : ℕ → ℕ, (∀ i ≤ k, stageTime X α β κ s (escapeEvent X α β R s) i ω = n i) ∧
@@ -170,7 +170,8 @@ theorem escape_drift_le {v y t : ℝ} (hβ : 0 ≤ β) (hv : 0 < v) (ht : 0 < t)
   have hy : 0 < y := by linarith
   have h1 : 2 ^ (-|α|) * v ^ α ≤ y ^ α := by
     rcases le_total 0 α with h | h
-    · rw [abs_of_nonneg h, Real.rpow_neg two_pos.le, inv_mul_eq_div, ← Real.div_rpow hv.le two_pos.le]
+    · rw [abs_of_nonneg h, Real.rpow_neg two_pos.le, inv_mul_eq_div,
+        ← Real.div_rpow hv.le two_pos.le]
       exact Real.rpow_le_rpow (by positivity) hy1.le h
     · rw [abs_of_nonpos h, neg_neg, ← Real.mul_rpow two_pos.le hv.le]
       exact Real.rpow_le_rpow_of_nonpos hy hy2.le h
@@ -180,8 +181,8 @@ theorem escape_drift_le {v y t : ℝ} (hβ : 0 ≤ β) (hv : 0 < v) (ht : 0 < t)
   exact mul_le_mul h1 h2 (by positivity) (by positivity)
 
 /-- The estimate (36) for the stage that begins at `S = S_k`. On an event `E ∈ ℱ_S` on which `S` is
-finite and `x_k = X_S ≥ 2 a`, `x_k ≥ 1`, the conditional probability of `{X_{S_{k+1}} < 2 x_k}` given
-`ℱ_S` is at most `4 K₀ H_k / x_k²`. -/
+finite and `x_k = X_S ≥ 2 a`, `x_k ≥ 1`, the conditional probability of `{X_{S_{k+1}} < 2 x_k}`
+given `ℱ_S` is at most `4 K₀ H_k / x_k²`. -/
 theorem condExp_failure_stage_le [IsProbabilityMeasure μ] (hb : HasMomentBounds μ ℱ X a B K₀ L)
     (ha : 0 < a) (hβ : 0 ≤ β) (hβ1 : β < 1) (hρ : 0 < ρ) {t₀ : ℕ} (ht₀ : 1 ≤ t₀)
     (hdrift : ∀ t : ℕ, t₀ ≤ t → ∀ᵐ ω ∂μ, a ≤ X t ω →
@@ -261,8 +262,8 @@ theorem condExp_failure_stage_le [IsProbabilityMeasure μ] (hb : HasMomentBounds
             _ = _ := by rw [hκ]; ring
       _ ≤ _ := by gcongr
 
-/-- **Lemma 3.2.** Let `α ∈ (-1, 1)` and `0 ≤ β < (α + 1) / 2`, and suppose that (H1) and (2) hold. There
-is a deterministic constant `R` such that, for every stopping time `s ≥ t₀`, almost surely on
+/-- **Lemma 3.2.** Let `α ∈ (-1, 1)` and `0 ≤ β < (α + 1) / 2`, and suppose that (H1) and (2) hold.
+There is a deterministic constant `R` such that, for every stopping time `s ≥ t₀`, almost surely on
 `{s < ∞, X_s ≥ R (1 + s) ^ (β / (1 + α))}`, `ℙ(X_t → ∞ | ℱ_s) ≥ 1 / 2`. -/
 theorem exists_escape [IsProbabilityMeasure μ] (hX : Adapted ℱ X) (hnonneg : ∀ t ω, 0 ≤ X t ω)
     (ha : 0 < a) (h1 : HypothesisH1 μ ℱ X) {α β ρ : ℝ} (hα : α ∈ Set.Ioo (-1) 1)

@@ -8,13 +8,13 @@ Let `s` be a stopping time with `X_s > a`, and let `N` be `ℱ_s`-measurable. As
 
 * `launchTime X a h s` is `λ = inf {t ≥ s : X_t ≤ a or X_t ≥ a + h}`, which equals `s` on
   `{X_s ≥ a + h}`;
-* `growthTime X a h N s` is `τ = inf {t ≥ λ : X_t ≤ a or X_t > N}`. Since `N ≥ a + 2h`, it equals `λ`
-  on `{X_λ > N} ∪ {X_λ < a + h}`;
+* `growthTime X a h N s` is `τ = inf {t ≥ λ : X_t ≤ a or X_t > N}`. Since `N ≥ a + 2h`, it equals
+  `λ` on `{X_λ > N} ∪ {X_λ < a + h}`;
 * `G = {τ < ∞, X_τ > N}`.
 
-`exists_one_trial` is **Lemma 3.1**. It is the special case `A = Ω` of `exists_one_trial_on`, where the
-hypotheses are only required on an event `A ∈ ℱ_s`, and `τ = s` outside `A`. The proof of Theorem 1.2
-applies the lemma on the events `{a < X_u ≤ N}` and `{T_j < ∞}`. -/
+`exists_one_trial` is **Lemma 3.1**. It is the special case `A = Ω` of `exists_one_trial_on`, where
+the hypotheses are only required on an event `A ∈ ℱ_s`, and `τ = s` outside `A`. The proof of
+Theorem 1.2 applies the lemma on the events `{a < X_u ≤ N}` and `{T_j < ∞}`. -/
 
 public section
 
@@ -195,7 +195,8 @@ theorem second_stage (hp : 0 < h) (hh1 : h ≤ 1 / 4)
       have h3 : growthIndex (shift X (launchTime X a h s)) a N ω = (0 : ℕ) :=
         firstAfter_eq_natCast bot_le (Or.inr (by rw [shift_zero]; exact hω.2))
           fun t ht ↦ absurd ht (Nat.not_lt_zero t)
-      refine Set.indicator_of_mem (show ω ∈ {ω | N ω < valueAt X (growthTime X a h N s) ω} from ?_) _
+      refine Set.indicator_of_mem
+        (show ω ∈ {ω | N ω < valueAt X (growthTime X a h N s) ω} from ?_) _
       have h4 : growthTime X a h N s ω = launchTime X a h s ω := by
         rw [growthTime_eq_add, h3]
         simp
@@ -448,10 +449,10 @@ end TrialHypotheses
 
 end Trial
 
-/-- **Lemma 3.1 on an event.** Suppose that (H1), (H2) and (2) hold. There are deterministic constants
-`N₀`, `c > 0` and `C` such that the following holds for every stopping time `s ≥ t₀`, every
-`ℱ_s`-measurable `N` and every event `A ∈ ℱ_s` with `X_s > a` and `N ≥ N₀` almost surely on `A`.
-(On `{X_s > a}` the time `s` is finite, by the convention `X_∞ = 0`.) There are a stopping time
+/-- **Lemma 3.1 on an event.** Suppose that (H1), (H2) and (2) hold. There are deterministic
+constants `N₀`, `c > 0` and `C` such that the following holds for every stopping time `s ≥ t₀`,
+every `ℱ_s`-measurable `N` and every event `A ∈ ℱ_s` with `X_s > a` and `N ≥ N₀` almost surely on
+`A`. (On `{X_s > a}` the time `s` is finite, by the convention `X_∞ = 0`.) There are a stopping time
 `τ ≥ s`, with `τ = s` outside `A`, and an event `G ∈ ℱ_τ`, `G ⊆ A`, such that almost surely on `A`
 
 * `τ < ∞` and `X_t > a` for `s ≤ t < τ`, see (23);
@@ -565,10 +566,10 @@ theorem exists_one_trial_on [IsProbabilityMeasure μ] (hX : Adapted ℱ X)
     have h11 := le_max_left (1 / jumpProb a B ℓ) (5 / B)
     linarith
 
-/-- **Lemma 3.1.** Suppose that (H1), (H2) and (2) hold. There are deterministic constants `N₀`, `c > 0`
-and `C` such that the following holds. Let `s ≥ t₀` be an almost surely finite stopping time with
-`X_s > a`, and let `N ≥ N₀` be `ℱ_s`-measurable. Then there are an almost surely finite stopping
-time `τ ≥ s` and an event `G ∈ ℱ_τ` such that, almost surely,
+/-- **Lemma 3.1.** Suppose that (H1), (H2) and (2) hold. There are deterministic constants `N₀`,
+`c > 0` and `C` such that the following holds. Let `s ≥ t₀` be an almost surely finite stopping time
+with `X_s > a`, and let `N ≥ N₀` be `ℱ_s`-measurable. Then there are an almost surely finite
+stopping time `τ ≥ s` and an event `G ∈ ℱ_τ` such that, almost surely,
 
 * `X_t > a` for every `s ≤ t < τ`;
 * `G ⊆ {X_τ > N}` and `Gᶜ ⊆ {X_τ ≤ a}`;

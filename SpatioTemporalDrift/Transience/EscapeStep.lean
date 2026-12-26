@@ -6,8 +6,8 @@ public import SpatioTemporalDrift.Transience.MaximalInequality
 /-! # Lemma 3.2: the failure probability of one stage
 
 We consider a process `x` observed from time `0` and adapted to `𝒢`. In Lemma 3.2 the time origin is
-`S_k`: `x_ℓ = X_{S_k+ℓ}` and `𝒢_ℓ = ℱ_{S_k+ℓ}`. Let `v = x_0`, let `H` be a `𝒢_0`-measurable horizon,
-and let `σ` be the first index `ℓ` with `x_ℓ ≤ v / 2`, or `x_ℓ ≥ 2 v`, or `ℓ ≥ H`.
+`S_k`: `x_ℓ = X_{S_k+ℓ}` and `𝒢_ℓ = ℱ_{S_k+ℓ}`. Let `v = x_0`, let `H` be a `𝒢_0`-measurable
+horizon, and let `σ` be the first index `ℓ` with `x_ℓ ≤ v / 2`, or `x_ℓ ≥ 2 v`, or `ℓ ≥ H`.
 
 `HasMomentBounds.condExp_failure_le` is the estimate (36): if before `σ` the conditional drift is at
 least `d_ℓ ≥ 0` with `∑_{ℓ < H} d_ℓ ≥ 4 v`, then `ℙ(x_σ < 2 v | 𝒢_0) ≤ 4 K₀ H / v²`. As in the
