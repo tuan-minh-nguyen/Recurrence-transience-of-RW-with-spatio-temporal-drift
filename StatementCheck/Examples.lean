@@ -8,17 +8,18 @@ import Mathlib.Probability.HasLawExists
 
 /-! # Walks that satisfy the hypotheses
 
-The hypotheses of Theorems 1.1 and 1.2 are not contradictory. Let `-1 < α < 1`, `β ≥ max {α, 0}` and
-`0 < ρ ≤ 1`. We consider the nearest-neighbour walk on `{0, 1, 2, …}` with `X_0 = 0` that moves from
-`0` to `1`, and from `x ≥ 1` to `x + 1` or `x - 1` with probabilities `(1 ± ρ x ^ α / t ^ β) / 2` at
-the time `t`. With `a = 1 / 2` it satisfies (H1), (H2) and (H3), and its conditional drift on
-`{X_t ≥ a}` is equal to `ρ X_t ^ α / t ^ β` for every `t ≥ 1`. Hence (1) and (2) hold with equality.
+Let `-1 < α < 1`, `β ≥ max {α, 0}` and `0 < ρ ≤ 1`. We consider the nearest-neighbour walk on
+`{0, 1, 2, …}` with `X_0 = 0` that moves from `0` to `1`, and from `x ≥ 1` to `x + 1` or `x - 1` with
+probabilities `(1 ± ρ x ^ α / t ^ β) / 2` at the time `t`. With `a = 1 / 2` it satisfies (H1), (H2)
+and (H3), and its conditional drift on `{X_t ≥ a}` is equal to `ρ X_t ^ α / t ^ β` for every
+`t ≥ 1`. Hence (1) and (2) hold with equality.
 
 * `exists_walk` is this construction;
 * `exists_walk_recurrent_or_transient`: by the two theorems, the walk is recurrent if
   `β ≥ (1 + α) / 2` and transient if `β < (1 + α) / 2`.
 
-For `β < α` the construction does not apply, because `ρ x ^ α / t ^ β` may exceed `1`. -/
+This covers all `α` and `β` of Theorem 1.1, and those of Theorem 1.2 with `β ≥ α`. The parameters
+`0 ≤ β < α` of Theorem 1.2 are not covered. -/
 
 public section
 

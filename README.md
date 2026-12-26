@@ -140,6 +140,7 @@ scripts/check_all.sh
                                         check for placeholders and changed resource limits
   scripts/check_library_root.py         every module is reachable from the roots
   scripts/axioms.lean                   an axiom scan over the whole repository
+  leanchecker                           a second pass of the kernel over all compiled proofs
   scripts/build_proof_graph.py          the proof graph against the manuscript
   scripts/check_doc_links.py            links to files and to lines of the manuscript
   scripts/check_markdown_math.py        formulas in the documents

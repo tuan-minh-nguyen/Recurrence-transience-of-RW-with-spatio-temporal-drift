@@ -97,8 +97,21 @@ In the manuscript the premise of Theorem 1.2 is that $\rho\gt0$ and $t_0\ge1$ ex
 | [Lemma 3.1](../paper/main.tex#L521) | [`exists_one_trial`](../SpatioTemporalDrift/Transience/OneTrial.lean) | $N$ is real-valued instead of almost surely finite; $t_0\ge1$ is not required, and $\alpha$ and $\beta$ may be any real numbers |
 | [Lemma 3.2](../paper/main.tex#L618) | [`exists_escape`](../SpatioTemporalDrift/Transience/Escape.lean) | the stopping time may be infinite with positive probability, and the conclusion holds where it is finite |
 
-The value $X_s$ at a random time is [`valueAt`](../SpatioTemporalDrift/StoppingTimes.lean) in the library. It is defined as $0$ where $s=\infty$. In the lemmas this happens with probability $0$, and the restatements in [Lemmas.lean](../StatementCheck/Lemmas.lean) avoid this convention.
+The conditions $s\ge t_0$, $X_s\gt a$, $N\ge N_0$ and $X_s\in[a,\gamma N]$ are required almost surely, not for every $\omega$. The value $X_s$ at a random time is [`valueAt`](../SpatioTemporalDrift/StoppingTimes.lean) in the library. It is defined as $0$ where $s=\infty$. It occurs in the statements of Lemmas 2.2 and 3.1, where all times are almost surely finite, and the restatements in [Lemmas.lean](../StatementCheck/Lemmas.lean) avoid it.
 
 ### The hypotheses can be satisfied
 
-[Examples.lean](../StatementCheck/Examples.lean) shows that the theorems are not vacuous. Let $-1\lt\alpha\lt1$, $\beta\ge\max\lbrace\alpha,0\rbrace$ and $0\lt\rho\le1$, and let $a=1/2$. We consider the nearest-neighbour walk on $\lbrace0,1,2,\dots\rbrace$ with $X_0=0$ that moves from $0$ to $1$, and at the time $t$ from $x\ge1$ to $x\pm1$ with probabilities $\frac12(1\pm\rho x^\alpha/t^\beta)$. It satisfies (H1), (H2) and (H3), and it satisfies (1) and (2) with equality ([`exists_walk`](../StatementCheck/Examples.lean)). By the two theorems it is recurrent if $\beta\ge(1+\alpha)/2$ and transient if $\beta\lt(1+\alpha)/2$ ([`exists_walk_recurrent_or_transient`](../StatementCheck/Examples.lean)).
+[Examples.lean](../StatementCheck/Examples.lean) contains a process that satisfies the hypotheses. Let $-1\lt\alpha\lt1$, $\beta\ge\max\lbrace\alpha,0\rbrace$ and $0\lt\rho\le1$, and let $a=1/2$. We consider the nearest-neighbour walk on $\lbrace0,1,2,\dots\rbrace$ with $X_0=0$ that moves from $0$ to $1$, and at the time $t$ from $x\ge1$ to $x\pm1$ with probabilities $\frac12(1\pm\rho x^\alpha/t^\beta)$. It satisfies (H1), (H2) and (H3), and it satisfies (1) and (2) with equality ([`exists_walk`](../StatementCheck/Examples.lean)). By the two theorems it is recurrent if $\beta\ge(1+\alpha)/2$ and transient if $\beta\lt(1+\alpha)/2$ ([`exists_walk_recurrent_or_transient`](../StatementCheck/Examples.lean)).
+
+This covers all $\alpha$ and $\beta$ of Theorem 1.1, and those of Theorem 1.2 with $\beta\ge\alpha$. The parameters $0\le\beta\lt\alpha$ of Theorem 1.2 are not covered.
+
+### How the comparison was made
+
+The comparison was made on 26 December 2026 by two AI agents, both of them instances of Claude. It is a reading of the two texts and not a machine check, and it does not replace a comparison by the reader.
+
+* The first agent wrote the Lean code, the restatements in `StatementCheck/` and this document.
+* The second agent had not taken part in the formalisation and was asked to refute the correspondence. It wrote down the two theorems and the four lemmas from the manuscript before it opened any Lean file of this repository. In its version the conditional expectations are characterised by their integrals over the events of the $\sigma$-algebra. It then proved in Lean that its version of each statement follows from the library, and that the types of `recurrence` and `transience` follow from its versions of Theorems 1.1 and 1.2.
+
+The second agent classified all arguments of the two Lean theorems and found none that is not a premise or a standing assumption of the manuscript. It listed twenty differences in the formulation. None of them makes a Lean statement weaker than that of the manuscript. In two places the manuscript leaves the reading open, namely the definition of $\mathcal F_\tau$ and the question whether the conditions on $s$ and $N$ hold surely or almost surely. Lean covers both readings. The differences that concern the meaning are described above.
+
+The compared texts are stored in [statements.json](statements.json). The workflow [Statement check](../.github/workflows/statements.yml) fails if one of them changes, and the comparison then has to be repeated.

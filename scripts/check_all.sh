@@ -39,6 +39,13 @@ echo "== axioms =="
 lake env lean scripts/axioms.lean
 
 echo
+echo "== second pass of the kernel over all proofs =="
+mapfile -t modules < <(find SpatioTemporalDrift.lean StatementCheck.lean SpatioTemporalDrift \
+  StatementCheck -name '*.lean' | sed 's/\.lean$//; s#/#.#g' | sort)
+lake env "$(lean --print-prefix)/bin/leanchecker" "${modules[@]}"
+echo "KERNEL REPLAY OK (${#modules[@]} modules)"
+
+echo
 echo "== the proof graph of the manuscript =="
 python3 -I scripts/build_proof_graph.py
 
